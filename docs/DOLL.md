@@ -7,8 +7,9 @@
 | 무엇 | 출처 | 어디에 |
 |---|---|---|
 | 몸·얼굴·머리·옷·구두·목걸이·장갑·망토·귀걸이 | MaelleMarylloup 의 CHIBI 무료 팩 7종 (itch.io) | 비공개 저장소 `silpmomo/leah_game_assets` |
-| 왕관·날개·지팡이, 왕관 공방 왕관 | `src/doll/builders.ts` (벡터) | 이 저장소 |
+| 날개·지팡이, 왕관 공방 왕관 | `src/doll/builders.ts` (벡터) | 이 저장소 |
 | `gen-*` 조각 (하트 티아라·하트 요술봉·분홍 나비 날개) | ChatGPT 이미지 생성 (`gen/prompts.md`) | 비공개 저장소 `gen/in/` |
+| `gen-crown-*` 조각 (왕관 6종) | Gemini 앱 생성 (`gen/catalog.json`, `tools/gen.py`) | 비공개 저장소 `gen/cut/crown/` |
 
 - 팩 라이선스: 개인·상업 사용 무료, **에셋만 따로 재판매·재배포 금지**. 그래서
   원본을 공개 저장소에 두지 않는다. 출처 목록은 에셋 저장소의 README 에 있다.
@@ -111,8 +112,9 @@
    앞에서 뒤 순서로 조각 이름을 적는다(치마 → 윗옷). 썸네일 영역은 조각을
    감싸도록 자동으로 잡힌다.
 
-생성 그림(ChatGPT)을 넣을 때는 `gen/in/<파일>.png` 로 저장하고, `pick()` 대신
-`build.py` 의 `GEN` 에 판(444 x 700) 위 자리 `(중심 x, 중심 y, 폭)` 을 적는다.
+생성 그림을 넣을 때는 `pick()` 대신 `build.py` 의 `GEN` 에 파일(`gen/` 기준)과 판(444 x 700)
+위 자리 `(중심 x, 기준 y, 폭, 'mid'|'bottom'[, 세로 배율])` 을 적는다. Gemini 생성분은
+에셋 저장소 `gen/README.md` 의 절차로 만든다.
 판 좌표의 머리 꼭대기 y≈122, 오른손 (338, 478), 어깨 y≈390. 기준 그림은
 `python3 tools/reference.py` 가 만든다.
 

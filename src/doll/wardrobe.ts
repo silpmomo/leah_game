@@ -2,7 +2,7 @@
  * 옷장 — 아이템 표.
  *
  * 옷·머리·구두·목걸이·장갑·망토·귀걸이는 일러스트 조각(art.ts)을 겹친다.
- * 왕관·날개·지팡이는 팩에 공주풍 그림이 모자라 벡터(builders.ts)로 그리고
+ * 날개·지팡이는 팩에 공주풍 그림이 모자라 벡터(builders.ts)로 그리고
  * fit.ts 의 XF 로 인형 머리·등·손에 옮긴다. 팩 그림 장식(화관·토끼 귀·
  * 요정 날개…)도 같은 분류에 섞는다.
  *
@@ -140,31 +140,14 @@ const HAIRS: Item[] = [
 
 // ── 왕관·머리 장식 ─────────────────────────────────────────────
 
+// Gemini 앱으로 그린 일러스트 (leah_game_assets/gen/catalog.json)
 const CROWNS: Item[] = [
-  crown(
-    { id: 'crown-tiara-silver', name: '은빛 티아라', color: 'silver', theme: 'royal' },
-    { style: 'tiara', metal: '#e3eaf6', metalDark: '#a9b6cc', gem: '#9fd8ff' },
-  ),
-  crown(
-    { id: 'crown-gold-royal', name: '황금 왕관', color: 'gold', theme: 'royal' },
-    { style: 'gold', metal: '#f5cf6a', metalDark: '#c99b2c', gem: '#e2596b' },
-  ),
-  crown(
-    { id: 'crown-flower-pink', name: '분홍 꽃 화관', color: 'pink', theme: 'flower' },
-    { style: 'flower', metal: '#f4a7c3', metalDark: '#d47398', gem: '#fff3c4' },
-  ),
-  crown(
-    { id: 'crown-pearl-white', name: '진주 머리띠', color: 'white', theme: 'royal' },
-    { style: 'pearl', metal: '#e8e8f2', metalDark: '#c3c3d6', gem: '#fdfcff' },
-  ),
-  crown(
-    { id: 'crown-snow-ice', name: '눈꽃 티아라', color: 'blue', theme: 'snow' },
-    { style: 'snow', metal: '#cfeaff', metalDark: '#8fc0e0', gem: '#ffffff' },
-  ),
-  crown(
-    { id: 'crown-star-gold', name: '별 왕관', color: 'gold', theme: 'star' },
-    { style: 'star', metal: '#f5cf6a', metalDark: '#c99b2c', gem: '#ffe37a' },
-  ),
+  pic('crown', { id: 'crown-tiara-silver', name: '은빛 티아라', color: 'silver', theme: 'royal' }, ['gen-crown-tiara-silver']),
+  pic('crown', { id: 'crown-gold-royal', name: '황금 왕관', color: 'gold', theme: 'royal' }, ['gen-crown-gold-royal']),
+  pic('crown', { id: 'crown-flower-pink', name: '분홍 꽃 화관', color: 'pink', theme: 'flower' }, ['gen-crown-flower-pink']),
+  pic('crown', { id: 'crown-pearl-white', name: '진주 머리띠', color: 'white', theme: 'royal' }, ['gen-crown-pearl-white']),
+  pic('crown', { id: 'crown-snow-ice', name: '눈꽃 티아라', color: 'blue', theme: 'snow' }, ['gen-crown-snow-ice']),
+  pic('crown', { id: 'crown-star-gold', name: '별 왕관', color: 'gold', theme: 'star' }, ['gen-crown-star-gold']),
 ]
 
 const HEADWEAR: Item[] = [
