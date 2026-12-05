@@ -61,11 +61,11 @@ export type Expression = 'smile' | 'happy' | 'wink' | 'surprise' | 'sparkle'
 
 /**
  * 표정. 팩에 윙크 그림이 없어서 윙크는 웃는 얼굴로 갈음한다.
- * 감은 눈(happy)은 눈동자를 빼고 감은 속눈썹을 쓴다.
+ * 눈은 언제나 뜬다 — 감은 눈(lashes-closed)은 작은 화면에서 조는 것처럼 보여서
+ * 쓰지 않는다. 기쁨(happy·wink)은 웃는 입과 볼터치로만 나타낸다.
  */
 export function faceShapes(expr: Expression = 'smile'): Shape[] {
-  const closed = expr === 'happy' || expr === 'wink'
-  const eyes: ArtName[] = closed ? ['lashes-closed'] : [expr === 'sparkle' ? 'eyes-star' : 'eyes', 'lashes']
+  const eyes: ArtName[] = [expr === 'sparkle' ? 'eyes-star' : 'eyes', 'lashes']
   const mouth: ArtName = expr === 'surprise' ? 'mouth-o' : expr === 'smile' ? 'mouth-smile' : 'mouth-happy'
   const out: Shape[] = [...eyes.map((n) => art(n)), art('brows'), art(mouth)]
   if (expr !== 'smile') out.push(art('blush'))
