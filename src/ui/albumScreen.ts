@@ -5,9 +5,8 @@
  * 받지?" 하고 다시 놀러 간다. 힌트는 눌러야 나온다.
  */
 import { VIEW_H, VIEW_W, gridRect, inRect, type Rect } from '../engine/view'
-import { circlePath } from '../engine/shapes'
 import { STICKERS, STICKER_TOTAL, type Album } from '../stickers/album'
-import { paintShape } from '../render/paint'
+import { drawStickerArt } from '../render/stickerArt'
 import { UI, drawPanel, drawSky, drawTopBar, fillRRect, strokeRRect, text } from '../render/ui'
 
 const CELL_W = 76
@@ -49,14 +48,7 @@ export function drawAlbum(
     fillRRect(ctx, r, 12, own ? UI.panel : 'rgba(255,255,255,.4)')
     strokeRRect(ctx, r, 12, own ? s.color : UI.panelLine, own ? 2.2 : 1.2)
 
-    paintShape(ctx, {
-      d: circlePath(r.x + r.w / 2, r.y + 28, 20),
-      fill: own ? s.color : 'rgba(74,51,87,.1)',
-    })
-    ctx.save()
-    if (!own) ctx.globalAlpha = 0.28
-    text(ctx, s.emoji, r.x + r.w / 2, r.y + 29, { size: 21 })
-    ctx.restore()
+    drawStickerArt(ctx, s, r.x + r.w / 2, r.y + 28, 20, own)
 
     text(ctx, own ? s.name : '???', r.x + r.w / 2, r.y + 58, {
       size: 8.5,
@@ -73,8 +65,7 @@ export function drawAlbum(
     const panel: Rect = { x: 26, y: 250, w: VIEW_W - 52, h: 140 }
     fillRRect(ctx, { x: 0, y: 0, w: VIEW_W, h: VIEW_H }, 0, 'rgba(40,20,60,.45)')
     drawPanel(ctx, panel, 16)
-    paintShape(ctx, { d: circlePath(VIEW_W / 2, panel.y + 40, 26), fill: own ? s.color : 'rgba(74,51,87,.12)' })
-    text(ctx, s.emoji, VIEW_W / 2, panel.y + 41, { size: 26 })
+    drawStickerArt(ctx, s, VIEW_W / 2, panel.y + 40, 26, own)
     text(ctx, own ? s.name : '아직 못 받은 스티커', VIEW_W / 2, panel.y + 84, {
       size: 14,
       bold: true,

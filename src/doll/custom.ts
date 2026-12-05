@@ -14,6 +14,7 @@ import {
   starPath,
   type Shape,
 } from '../engine/shapes'
+import { picShape } from './pics'
 import { headArc } from './builders'
 import { XF, placed } from './fit'
 import type { Item } from './kinds'
@@ -91,7 +92,13 @@ export const SLOTS: readonly (readonly [number, number])[] = Array.from(
   (_, i) => headArc(0.07 + (i / (SLOT_COUNT - 1)) * 0.86),
 )
 
-function gemShape(kind: GemKind, x: number, y: number, r: number): Shape[] {
+/** 보석 하나 — 일러스트(gem-<id>), 그림이 없으면 벡터. r 은 벡터 보석의 반지름 */
+export function gemShape(kind: GemKind, x: number, y: number, r: number): Shape[] {
+  const s = r * 2.7
+  return picShape(`gem-${kind.id}`, { x: x - s / 2, y: y - s / 2, w: s, h: s }, {}, gemVector(kind, x, y, r))
+}
+
+function gemVector(kind: GemKind, x: number, y: number, r: number): Shape[] {
   const hi: Shape = { d: circlePath(x - r * 0.3, y - r * 0.35, r * 0.26), fill: 'rgba(255,255,255,.85)' }
   switch (kind.shape) {
     case 'round':

@@ -2,7 +2,7 @@
  * 옷장 — 아이템 표.
  *
  * 옷·머리·구두·목걸이·장갑·망토·귀걸이는 일러스트 조각(art.ts)을 겹친다.
- * 날개·지팡이는 팩에 공주풍 그림이 모자라 벡터(builders.ts)로 그리고
+ * 날개는 팩에 공주풍 그림이 모자라 벡터(builders.ts)로 그리고
  * fit.ts 의 XF 로 인형 머리·등·손에 옮긴다. 팩 그림 장식(화관·토끼 귀·
  * 요정 날개…)도 같은 분류에 섞는다.
  *
@@ -264,27 +264,13 @@ const EARRINGS: Item[] = [
 
 // ── 소품 ───────────────────────────────────────────────────────
 
+// Gemini 앱으로 그린 일러스트 (leah_game_assets/gen/catalog.json)
 const WANDS: Item[] = [
-  wand(
-    { id: 'wand-star', name: '별 지팡이', color: 'gold', theme: 'star' },
-    { style: 'star', stick: '#f5cf6a', main: '#ffe37a', accent: '#ffffff' },
-  ),
-  wand(
-    { id: 'wand-crystal', name: '마법 수정봉', color: 'purple', theme: 'fairy' },
-    { style: 'crystal', stick: '#cfd6e2', main: '#b48ae0', accent: '#ffffff' },
-  ),
-  wand(
-    { id: 'wand-bouquet', name: '꽃다발', color: 'pink', theme: 'flower' },
-    { style: 'bouquet', stick: '#6fae63', main: '#f4a7c3', accent: '#fff3c4' },
-  ),
-  wand(
-    { id: 'wand-fan', name: '레이스 부채', color: 'pink', theme: 'royal' },
-    { style: 'fan', stick: '#f5cf6a', main: '#f7c6da', accent: '#f5cf6a' },
-  ),
-  wand(
-    { id: 'wand-bag', name: '작은 손가방', color: 'purple', theme: 'royal' },
-    { style: 'bag', stick: '#f5cf6a', main: '#c9aee8', accent: '#f5cf6a' },
-  ),
+  pic('wand', { id: 'wand-star', name: '별 지팡이', color: 'gold', theme: 'star' }, ['gen-wand-star']),
+  pic('wand', { id: 'wand-crystal', name: '마법 수정봉', color: 'purple', theme: 'fairy' }, ['gen-wand-crystal']),
+  pic('wand', { id: 'wand-bouquet', name: '꽃다발', color: 'pink', theme: 'flower' }, ['gen-wand-bouquet']),
+  pic('wand', { id: 'wand-fan', name: '레이스 부채', color: 'pink', theme: 'royal' }, ['gen-wand-fan']),
+  pic('wand', { id: 'wand-bag', name: '작은 손가방', color: 'purple', theme: 'royal' }, ['gen-wand-bag']),
 ]
 
 const WANDS_PIC: Item[] = [

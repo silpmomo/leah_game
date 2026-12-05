@@ -33,6 +33,7 @@
       // 그림 조각은 비동기로 온다 — 한 번 그려 요청하고, 다 오면 다시 그린다
       function draw() {
         const row = document.getElementById('row')
+        row.innerHTML = ''
         function panel(name, draw) {
           const fig = document.createElement('figure')
           const c = document.createElement('canvas')
@@ -62,13 +63,13 @@
         panel('옷장', (ctx) => drawCloset(ctx, {
           outfit, resolve, backdrop: 'ballroom', cat: 'dress',
           shown: itemsOf('dress').slice(0, 8), page: 0, pages: 2, muted: false,
-          toast: '하늘 프릴 드레스 예쁘다!', toastEmoji: '👗', expr: 'happy',
+          toast: '하늘 프릴 드레스 예쁘다!', toastEmoji: '👗', expr: 'happy', tints: {},
         }))
 
         panel('옷장(악세사리 탭)', (ctx) => drawCloset(ctx, {
           outfit, resolve, backdrop: 'garden', cat: 'wand',
           shown: itemsOf('wand'), page: 0, pages: 1, muted: true,
-          toast: null, toastEmoji: '👑', expr: 'smile',
+          toast: null, toastEmoji: '👑', expr: 'smile', tints: {},
         }))
 
         panel('배경 고르기', (ctx) => drawBackdropPicker(ctx, 'sea', false))

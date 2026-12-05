@@ -20,6 +20,7 @@ import {
   starPath,
   type Shape,
 } from '../engine/shapes'
+import { picShape } from '../doll/pics'
 
 export type FurnitureKind =
   | 'bed'
@@ -57,7 +58,8 @@ const GOLD = '#f0c04a'
 const PINK = '#f4a7c3'
 const CREAM = '#fff3e2'
 
-export const FURNITURE: readonly Furniture[] = [
+/** 벡터 그림 — 일러스트가 아직 안 왔거나 없을 때 대신 그린다 */
+const VECTOR: readonly Furniture[] = [
   {
     kind: 'bed',
     name: '공주 침대',
@@ -340,6 +342,21 @@ export const FURNITURE: readonly Furniture[] = [
     ],
   },
 ]
+
+/**
+ * 가구 표. 그림은 일러스트(assets/doll/room-<kind>.webp)를 두드림 상자
+ * (가운데 x · 바닥 y 기준 halfW·height)에 맞춰 바닥에 붙여 놓는다.
+ */
+export const FURNITURE: readonly Furniture[] = VECTOR.map((f) => ({
+  ...f,
+  build: (x: number, y: number): Shape[] =>
+    picShape(
+      `room-${f.kind}`,
+      { x: x - f.halfW, y: y - f.height, w: f.halfW * 2, h: f.height },
+      { align: 'bottom' },
+      f.build(x, y),
+    ),
+}))
 
 export function furnitureOf(kind: string): Furniture | undefined {
   return FURNITURE.find((f) => f.kind === kind)

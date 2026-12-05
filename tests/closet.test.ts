@@ -75,14 +75,26 @@ describe('배경', () => {
   it('모든 배경이 조각을 만든다', () => {
     for (const b of BACKDROPS) {
       const shapes = b.build(360, 300)
-      expect(shapes.length).toBeGreaterThan(3)
-      for (const s of shapes) expect(/NaN|undefined/.test(s.d)).toBe(false)
+      const vector = shapes.flatMap((s) => (s.img ? (s.alt ?? []) : [s]))
+      expect(vector.length).toBeGreaterThan(3)
+      for (const s of vector) expect(/NaN|undefined/.test(s.d)).toBe(false)
+      for (const s of shapes.filter((x) => x.img)) {
+        // 상자를 꽉 채운다
+        expect(s.img!.name).toBe(`backdrop-${b.id}`)
+        expect(s.img!.w).toBeGreaterThanOrEqual(360 - 0.01)
+        expect(s.img!.h).toBeGreaterThanOrEqual(300 - 0.01)
+      }
+      // 세로 무대에서는 바닥(아래)을 맞춘다
+      for (const s of b.build(300, 400).filter((x) => x.img)) {
+        expect(s.img!.y + s.img!.h).toBeCloseTo(400)
+      }
     }
   })
 
   it('작은 상자에도 그려진다 (룩북 미니 인형)', () => {
     for (const b of BACKDROPS) {
-      for (const s of b.build(100, 128)) expect(/NaN|undefined/.test(s.d)).toBe(false)
+      for (const s of b.build(100, 128).flatMap((x) => (x.img ? (x.alt ?? []) : [x])))
+        expect(/NaN|undefined/.test(s.d)).toBe(false)
     }
   })
 

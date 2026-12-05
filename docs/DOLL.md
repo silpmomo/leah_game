@@ -7,9 +7,10 @@
 | 무엇 | 출처 | 어디에 |
 |---|---|---|
 | 몸·얼굴·머리·옷·구두·목걸이·장갑·망토·귀걸이 | MaelleMarylloup 의 CHIBI 무료 팩 7종 (itch.io) | 비공개 저장소 `silpmomo/leah_game_assets` |
-| 날개·지팡이, 왕관 공방 왕관 | `src/doll/builders.ts` (벡터) | 이 저장소 |
+| 날개, 왕관 공방 왕관 띠 | `src/doll/builders.ts` (벡터) | 이 저장소 |
 | `gen-*` 조각 (하트 티아라·하트 요술봉·분홍 나비 날개) | ChatGPT 이미지 생성 (`gen/prompts.md`) | 비공개 저장소 `gen/in/` |
-| `gen-crown-*` 조각 (왕관 6종) | Gemini 앱 생성 (`gen/catalog.json`, `tools/gen.py`) | 비공개 저장소 `gen/cut/crown/` |
+| `gen-crown-*`·`gen-wand-*` 조각 (왕관 6종·손 소품 5종) | Gemini 앱 생성 (`gen/catalog.json`, `tools/gen.py`) | 비공개 저장소 `gen/cut/` |
+| 상자에 맞추는 그림 `gem-*`·`room-*`·`sticker-*`·`backdrop-*` (보석 8·가구 16·스티커 24·배경 7) | Gemini 앱 생성 | 비공개 저장소 `gen/cut/` → `src/doll/pics.gen.ts`(크기) |
 
 - 팩 라이선스: 개인·상업 사용 무료, **에셋만 따로 재판매·재배포 금지**. 그래서
   원본을 공개 저장소에 두지 않는다. 출처 목록은 에셋 저장소의 README 에 있다.
@@ -18,6 +19,8 @@
 - 배포(GitHub Actions)는 읽기 전용 배포 키(`ASSETS_DEPLOY_KEY`)로 에셋 저장소의
   `doll/` 만 받아 `public/assets/doll/` 에 넣고 빌드한다.
 - 그림이 없으면 그 조각만 비어 보이고 게임은 돈다. 테스트·lint 는 그림 없이 돈다.
+- 가구·배경·보석은 예전 벡터 그림을 `Shape.alt` 로 들고 다닌다. 그림이 오기 전·없을 때는
+  벡터로 그린다(`src/doll/pics.ts` 의 `picShape`). 스티커는 색 동그라미 + 이모지로 그린다.
 
 ### 왜 8등신에서 치비로 바꿨나
 

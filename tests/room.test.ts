@@ -28,9 +28,19 @@ describe('가구 목록', () => {
     for (const f of FURNITURE) {
       const shapes = f.build(100, 300)
       expect(shapes.length).toBeGreaterThan(0)
-      for (const s of shapes) {
+      // 일러스트 조각이면 그림이 없을 때 쓸 벡터(alt)를 본다
+      const vector = shapes.flatMap((s) => (s.img ? (s.alt ?? []) : [s]))
+      expect(vector.length).toBeGreaterThan(0)
+      for (const s of vector) {
         expect(s.d).toBeTruthy()
         expect(/NaN|undefined/.test(s.d)).toBe(false)
+      }
+      for (const s of shapes.filter((x) => x.img)) {
+        expect(s.img!.name).toBe(`room-${f.kind}`)
+        // 바닥(y=300)에 붙고 두드림 상자 안에 들어간다
+        expect(s.img!.y + s.img!.h).toBeCloseTo(300)
+        expect(s.img!.w).toBeLessThanOrEqual(f.halfW * 2 + 0.01)
+        expect(s.img!.h).toBeLessThanOrEqual(f.height + 0.01)
       }
       expect(f.halfW).toBeGreaterThan(0)
       expect(f.height).toBeGreaterThan(0)

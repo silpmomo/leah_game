@@ -14,6 +14,7 @@ import {
   SLOTS,
   SLOT_LIFT,
   customCrownShapes,
+  gemShape,
   filledSlots,
   type CrownBase,
   type CrownDesign,
@@ -181,8 +182,7 @@ export function drawCrownScreen(ctx: CanvasRenderingContext2D, v: CrownView): vo
     if (on) fillGlow(ctx, r, 10)
     else fillRRect(ctx, r, 10, UI.cell)
     strokeRRect(ctx, r, 10, UI.white, on ? 2.4 : 1.4)
-    paintShape(ctx, { d: circlePath(r.x + 18, r.y + 26, 12), fill: g.color })
-    paintShape(ctx, { d: circlePath(r.x + 14, r.y + 22, 3.6), fill: 'rgba(255,255,255,.8)' })
+    for (const sh of gemShape(g, r.x + 18, r.y + 26, 9)) paintShape(ctx, sh)
     text(ctx, g.name, r.x + 36 + (r.w - 42) / 2, r.y + 26, {
       size: 9,
       bold: on,

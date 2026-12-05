@@ -5,9 +5,8 @@
  * 보상이라 알림도 놀이 밖(main)에서 그린다.
  */
 import { VIEW_W, type Rect } from '../engine/view'
-import { circlePath } from '../engine/shapes'
 import { stickerById } from '../stickers/album'
-import { paintShape } from './paint'
+import { drawStickerArt } from './stickerArt'
 import { UI, fillRRect, strokeRRect, text } from './ui'
 
 export const TOAST_TOTAL = 2.8
@@ -51,8 +50,7 @@ export function drawStickerToast(
   fillRRect(ctx, r, 14, '#fff4fb')
   strokeRRect(ctx, r, 14, s.color, 2.5)
 
-  paintShape(ctx, { d: circlePath(r.x + 32, r.y + 26, 19), fill: s.color })
-  text(ctx, s.emoji, r.x + 32, r.y + 27, { size: 19 })
+  drawStickerArt(ctx, s, r.x + 32, r.y + 26, 19)
 
   text(ctx, '스티커를 받았어요!', r.x + 62, r.y + 18, {
     size: 9.5,

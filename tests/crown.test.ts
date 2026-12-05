@@ -73,8 +73,11 @@ describe('왕관 디자인', () => {
   it('보석을 채우면 조각이 늘어난다', () => {
     const empty = customCrownShapes(emptyDesign())
     const full = customCrownShapes({ base: 'gold', gems: GEMS.map((g) => g.id).slice(0, 8) })
-    expect(full.length).toBeGreaterThan(empty.length)
-    for (const s of full) expect(/NaN|undefined/.test(s.d)).toBe(false)
+    // 빈 칸은 금속 알갱이, 채운 칸은 보석 일러스트(그림이 없으면 더 많은 조각의 벡터)
+    const vector = (shapes: typeof full) => shapes.flatMap((s) => (s.img ? (s.alt ?? []) : [s]))
+    expect(vector(full).length).toBeGreaterThan(vector(empty).length)
+    expect(full.filter((s) => s.img?.name.startsWith('gem-')).length).toBe(8)
+    for (const s of vector(full)) expect(/NaN|undefined/.test(s.d)).toBe(false)
   })
 
   it('옷장 아이템으로 바뀌고 검사를 통과한다', () => {

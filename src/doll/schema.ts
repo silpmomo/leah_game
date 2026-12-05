@@ -8,6 +8,7 @@
 import { COLOR_NAME, THEME_NAME, CATEGORIES, type Item } from './kinds'
 import { DOLL_H, DOLL_W } from './body'
 import { isArtName } from './art'
+import { isPicName } from './pics'
 
 function fail(msg: string): never {
   throw new Error(`옷장 데이터 오류: ${msg}`)
@@ -31,7 +32,8 @@ export function assertValidWardrobe(items: readonly Item[]): void {
     if (pieces.length === 0) fail(`${it.id}: 그릴 조각이 하나도 없다`)
     for (const s of pieces) {
       if (s.img) {
-        if (!isArtName(s.img.name)) fail(`${it.id}: 모르는 그림 ${s.img.name}`)
+        // 인형 조각(art) 또는 상자에 맞추는 그림(pics — 왕관 공방 보석)
+        if (!isArtName(s.img.name) && !isPicName(s.img.name)) fail(`${it.id}: 모르는 그림 ${s.img.name}`)
         continue
       }
       if (!s.d) fail(`${it.id}: 경로가 빈 조각이 있다`)

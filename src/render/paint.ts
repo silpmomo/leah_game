@@ -50,7 +50,10 @@ export function paintShape(ctx: CanvasRenderingContext2D, s: Shape): void {
   }
   if (s.img) {
     const im = artImage(s.img.name, s.img.tint)
-    if (!im) return
+    if (!im) {
+      if (s.alt) for (const a of s.alt) paintShape(ctx, a)
+      return
+    }
     const prev = ctx.globalAlpha
     if (s.alpha !== undefined) ctx.globalAlpha = prev * s.alpha
     ctx.drawImage(im, s.img.x, s.img.y, s.img.w, s.img.h)

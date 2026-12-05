@@ -20,6 +20,7 @@ import {
   starPath,
   type Shape,
 } from '../engine/shapes'
+import { picShape } from './pics'
 
 export type BackdropId = 'party' | 'ballroom' | 'garden' | 'sea' | 'snow' | 'night' | 'desert'
 
@@ -67,7 +68,8 @@ function herringbone(w: number, y0: number, y1: number, light: string, dark: str
   return out
 }
 
-export const BACKDROPS: readonly Backdrop[] = [
+/** 벡터 그림 — 일러스트가 아직 안 왔거나 없을 때 대신 그린다 */
+const VECTOR: readonly Backdrop[] = [
   {
     id: 'party',
     name: '옥상 파티',
@@ -450,6 +452,17 @@ export const BACKDROPS: readonly Backdrop[] = [
     },
   },
 ]
+
+/**
+ * 배경 표. 그림은 세로 일러스트(assets/doll/backdrop-<id>.webp)로 상자를 꽉 채운다.
+ * 세로로 긴 무대에서는 바닥(아래)을 남긴다 — 인형이 바닥에 서야 한다. 가로로 넓은
+ * 상자(배경 고르기 카드)에서는 성·궁전이 있는 가운데 위쪽을 남긴다.
+ */
+export const BACKDROPS: readonly Backdrop[] = VECTOR.map((b) => ({
+  ...b,
+  build: (w: number, h: number): Shape[] =>
+    picShape(`backdrop-${b.id}`, { x: 0, y: 0, w, h }, { fit: 'cover', ay: h >= w * 0.8 ? 1 : 0.42 }, b.build(w, h)),
+}))
 
 export function backdropById(id: string | undefined): Backdrop {
   return BACKDROPS.find((b) => b.id === id) ?? BACKDROPS[0]!

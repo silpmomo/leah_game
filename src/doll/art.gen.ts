@@ -455,7 +455,12 @@ export const ART = {
   "gen-crown-star-gold": [41.56, 34.22, 116.88, 68.9],
   "gen-crown-tiara-silver": [43.28, 22.6, 113.44, 80.53],
   "gen-tiara-heart": [48.44, 30.68, 103.12, 56.89],
+  "gen-wand-bag": [147.44, 286.34, 63.25, 76.32],
+  "gen-wand-bouquet": [146.06, 236.88, 66.0, 90.0],
+  "gen-wand-crystal": [163.25, 195.99, 28.88, 158.01],
+  "gen-wand-fan": [141.94, 241.37, 81.12, 64.52],
   "gen-wand-heart": [150.19, 213.92, 55.0, 124.9],
+  "gen-wand-star": [150.88, 226.43, 53.62, 97.15],
   "gen-wings-pink": [-27.19, 175.25, 254.38, 151.38],
 } as const satisfies Record<string, readonly [number, number, number, number]>
 
