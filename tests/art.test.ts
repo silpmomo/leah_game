@@ -9,8 +9,8 @@ import { retintPixels, rgbToHsl } from '../src/engine/color'
 describe('일러스트 조각', () => {
   it('원본 판의 기준점이 인형 가운데 위에 온다', () => {
     expect(fromSrc(SRC.cx, SRC.y0)).toEqual([100, 0])
-    // 판 높이 700 이 인형 높이 안에 거의 들어간다
-    expect(fromSrc(SRC.cx, 680)[1]).toBeCloseTo(440, 0)
+    // 6등신 판 높이 1344 가 인형 높이(440) 안에 들어간다
+    expect(fromSrc(SRC.cx, 1324)[1]).toBeCloseTo(440, 0)
   })
 
   it('조각은 art.gen.ts 의 자리를 그대로 쓴다', () => {
@@ -40,9 +40,9 @@ describe('일러스트 조각', () => {
 
 describe('머리 색', () => {
   it('팩 머리는 여덟 색 그림이 모두 있다', () => {
-    for (let style = 1; style <= 12; style++) {
+    for (let style = 1; style <= 5; style++) {
       for (let shade = 0; shade < HAIR_SHADES.length; shade++) {
-        const { back, front } = hairLayers({ style, bangs: 1 }, shade)
+        const { back, front } = hairLayers({ style }, shade)
         for (const s of [...back, ...front]) expect(isArtName(s.img!.name)).toBe(true)
       }
     }
@@ -52,15 +52,15 @@ describe('머리 색', () => {
     const plain = composeDoll({})
     const blond = composeDoll({}, { tints: { hair: 4 } })
     const names = (l: typeof plain) => l.map((s) => s.img?.name).filter(Boolean)
-    expect(names(plain)).toContain(`hair${BASE_HAIR.style}`)
-    expect(names(blond)).toContain(`hair${BASE_HAIR.style}e`)
-    expect(names(blond)).not.toContain(`hair${BASE_HAIR.style}`)
+    expect(names(plain)).toContain(`d6-hair${BASE_HAIR.style}`)
+    expect(names(blond)).toContain(`d6-hair${BASE_HAIR.style}e`)
+    expect(names(blond)).not.toContain(`d6-hair${BASE_HAIR.style}`)
   })
 
   it('팩 머리가 아닌 머리는 색조를 돌린다', () => {
     const rainbow = itemById('hair-rainbow-pink')!
     const s = composeDoll({ hair: rainbow.id }, { tints: { hair: 2 } })
-    const hair = s.find((x) => x.img?.name === 'party-hair2')!
+    const hair = s.find((x) => x.img?.name === 'd6-hair1')!
     expect(hair.img!.tint).toBe(HAIR_SHADES[2]!.css)
   })
 })

@@ -14,8 +14,8 @@ import { ART, type ArtName } from './art.gen'
 
 export { ART, type ArtName }
 
-/** 원본 판 → 인형 좌표 (tools/build.py 의 K·CX·Y0 와 같아야 한다) */
-export const SRC = { k: 0.6875, cx: 225, y0: 40 } as const
+/** 원본 판 → 인형 좌표 (6등신 756x1344 기준) */
+export const SRC = { k: 0.34, cx: 378, y0: 30 } as const
 
 /** 원본 판의 한 점을 인형 좌표로 */
 export function fromSrc(sx: number, sy: number): [number, number] {

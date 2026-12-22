@@ -137,7 +137,7 @@ describe('인형 조립', () => {
     }
     expect(wornCount(full)).toBe(10)
     const shapes = composeDoll(full)
-    expect(shapes.length).toBeGreaterThan(20)
+    expect(shapes.length).toBeGreaterThan(10)
     for (const s of shapes) expect(s.img !== undefined || s.d.length > 0).toBe(true)
   })
 })

@@ -10,12 +10,12 @@ import type { Shape } from '../engine/shapes'
 export type Xf = readonly [number, number, number]
 
 export const XF = {
-  /** 벡터 틀의 왕관 띠(78..122, y 26~50) → 치비 머리 위 */
-  crown: [2.1, -110, 6],
+  /** 벡터 틀의 왕관 띠(78..122, y 26~50) → 6등신 머리 위 */
+  crown: [1.25, -25, 0],
   /** 날개 — 등 가운데, 어깨 높이 */
-  wings: [1.25, -25, 82],
-  /** 오른손(130, 226) → 치비 오른손 */
-  wand: [1.45, -10.8, -27.9],
+  wings: [1.25, -25, 65],
+  /** 오른손(130, 226) → 6등신 오른손 */
+  wand: [1.1, 25, -18],
 } as const satisfies Record<string, Xf>
 
 export function placed(shapes: readonly Shape[], xf: Xf): Shape[] {

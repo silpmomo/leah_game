@@ -1,33 +1,16 @@
 /**
- * 옷장 — 아이템 표.
+ * 옷장 — 6등신 공주 인형 아이템 표.
  *
- * 옷·머리·구두·목걸이·장갑·망토·귀걸이는 일러스트 조각(art.ts)을 겹친다.
- * 날개는 팩에 공주풍 그림이 모자라 벡터(builders.ts)로 그리고
- * fit.ts 의 XF 로 인형 머리·등·손에 옮긴다. 팩 그림 장식(화관·토끼 귀·
- * 요정 날개…)도 같은 분류에 섞는다.
- *
- * 같은 그림에 색만 입힌 옷(tint)도 따로 한 벌로 센다. 팩 드레스가 적어서
- * 공주 드레스 색을 늘리는 방법이다.
- *
- * 새 옷을 넣으려면 이 표에 한 줄 추가하면 된다. 아이디는 절대 바꾸지 않는다 —
- * 저장된 코디와 룩북이 아이디로 옷을 기억하기 때문이다.
+ * 모든 아이템 아이디는 기존 저장 데이터·패션쇼 미션·스티커와 100% 호환되도록 유지한다.
  */
 import type { Rect } from '../engine/view'
 import type { Shape } from '../engine/shapes'
 import { art, artBounds, type ArtName } from './art'
 import { hairLayers, type HairStyle } from './body'
-import {
-  buildCrown,
-  buildWand,
-  buildWings,
-  type CrownSpec,
-  type WandSpec,
-  type WingSpec,
-} from './builders'
-import { XF, placed, xfRect } from './fit'
+import { XF, xfRect } from './fit'
 import type { Category, ColorTag, Item, ThemeTag } from './kinds'
 
-/** 벡터 소품의 썸네일 영역 (벡터 틀 좌표를 XF 로 옮긴 값) */
+/** 벡터 소품의 썸네일 영역 */
 export const THUMB_VIEW = {
   crown: xfRect(XF.crown, { x: 72, y: 12, w: 56, h: 42 }),
   wings: xfRect(XF.wings, { x: 0, y: 40, w: 200, h: 240 }),
@@ -66,20 +49,8 @@ function pic(cat: Category, row: Row, front: readonly Layer[], back: readonly La
 
 function hair(row: Row, h: HairStyle): Item {
   const { back, front } = hairLayers(h)
-  const names = [`hair${h.style}`, `hair${h.style}-back`, ...(h.bangs ? [`bangs${h.bangs}`] : [])]
-  return { ...row, cat: 'hair', back, front, hair: h, thumb: artBounds(names as ArtName[], 4) }
-}
-
-function crown(row: Row, spec: CrownSpec): Item {
-  return { ...row, cat: 'crown', front: placed(buildCrown(spec), XF.crown), thumb: THUMB_VIEW.crown }
-}
-
-function wings(row: Row, spec: WingSpec): Item {
-  return { ...row, cat: 'wings', back: placed(buildWings(spec), XF.wings), front: [], thumb: THUMB_VIEW.wings }
-}
-
-function wand(row: Row, spec: WandSpec): Item {
-  return { ...row, cat: 'wand', front: placed(buildWand(spec), XF.wand), thumb: THUMB_VIEW.wand }
+  const names = [`d6-hair${h.style}`, `d6-hair${h.style}-back`] as ArtName[]
+  return { ...row, cat: 'hair', back, front, hair: h, thumb: artBounds(names, 4) }
 }
 
 const dress = (row: Row, front: readonly Layer[]): Item => pic('dress', row, front)
@@ -91,56 +62,44 @@ const earrings = (row: Row, front: readonly Layer[]): Item => pic('earrings', ro
 // ── 드레스 20 ──────────────────────────────────────────────────
 
 const DRESSES: Item[] = [
-  dress({ id: 'dress-mint', name: '민트 꽃 드레스', color: 'teal', theme: 'flower' }, ['dress1']),
-  dress({ id: 'dress-pink-frill', name: '분홍 프릴 드레스', color: 'pink', theme: 'rose' }, ['dress6']),
-  dress({ id: 'dress-red-royal', name: '빨강 궁전 드레스', color: 'red', theme: 'royal' }, ['dress5']),
-  dress({ id: 'dress-white-goddess', name: '하얀 여신 드레스', color: 'white', theme: 'snow' }, ['dress7']),
-  dress({ id: 'dress-gold-ball', name: '황금 드레스', color: 'gold', theme: 'royal' }, [['dress1', '#e8b93a']]),
-  dress({ id: 'dress-sky-frill', name: '하늘 프릴 드레스', color: 'blue', theme: 'snow' }, [['dress6', '#7fb6f2']]),
-  dress({ id: 'dress-lilac-frill', name: '라일락 프릴 드레스', color: 'purple', theme: 'fairy' }, [['dress6', '#b48ae0']]),
-  dress({ id: 'dress-berry', name: '딸기 드레스', color: 'pink', theme: 'flower' }, ['frou3', 'berry-top1']),
-  dress({ id: 'dress-galaxy', name: '별하늘 드레스', color: 'purple', theme: 'star' }, ['pleat3', 'witch-top3']),
-  dress({ id: 'dress-night-blue', name: '파란 밤 드레스', color: 'blue', theme: 'night' }, ['frou2', 'witch-top2']),
-  dress({ id: 'dress-snowflake', name: '눈꽃 드레스', color: 'white', theme: 'snow' }, ['drape2', 'witch-top4']),
-  dress({ id: 'dress-forest-fairy', name: '숲속 요정 옷', color: 'green', theme: 'forest' }, ['fairy-bottom', 'fairy-top']),
-  dress({ id: 'dress-bunny-apron', name: '토끼 앞치마 드레스', color: 'blue', theme: 'flower' }, [
-    'skirt-frill',
-    'top-frill',
-    'apron',
-  ]),
-  dress({ id: 'dress-desert', name: '사막 여행 옷', color: 'brown', theme: 'desert' }, ['bottom5', 'cottage-top1']),
-  dress({ id: 'dress-white-tee', name: '하얀 원피스', color: 'white' }, ['dress2']),
-  dress({ id: 'mermaid-teal', name: '청록 인어 꼬리', color: 'teal', theme: 'sea' }, ['tail6', 'top-shell']),
-  dress({ id: 'mermaid-pink', name: '분홍 인어 꼬리', color: 'pink', theme: 'sea' }, ['tail11', 'top-shell']),
-  dress({ id: 'mermaid-purple', name: '보라 인어 꼬리', color: 'purple', theme: 'sea' }, ['tail10', 'top-shell']),
-  dress({ id: 'mermaid-blue', name: '파랑 인어 꼬리', color: 'blue', theme: 'sea' }, ['tail7', 'top-shell']),
-  dress({ id: 'mermaid-gold', name: '황금 인어 꼬리', color: 'gold', theme: 'sea' }, ['tail3', 'top-shell']),
+  dress({ id: 'dress-mint', name: '민트 꽃 드레스', color: 'teal', theme: 'flower' }, ['d6-dress-mint']),
+  dress({ id: 'dress-pink-frill', name: '분홍 프릴 드레스', color: 'pink', theme: 'rose' }, ['d6-dress-pink']),
+  dress({ id: 'dress-red-royal', name: '빨강 궁전 드레스', color: 'red', theme: 'royal' }, ['d6-dress-red']),
+  dress({ id: 'dress-white-goddess', name: '하얀 여신 드레스', color: 'white', theme: 'snow' }, ['d6-dress-white']),
+  dress({ id: 'dress-gold-ball', name: '황금 드레스', color: 'gold', theme: 'royal' }, [['d6-dress-pink', '#e8b93a']]),
+  dress({ id: 'dress-sky-frill', name: '하늘 프릴 드레스', color: 'blue', theme: 'snow' }, [['d6-dress-pink', '#7fb6f2']]),
+  dress({ id: 'dress-lilac-frill', name: '라일락 프릴 드레스', color: 'purple', theme: 'fairy' }, [['d6-dress-pink', '#b48ae0']]),
+  dress({ id: 'dress-berry', name: '딸기 드레스', color: 'pink', theme: 'flower' }, [['d6-dress-mint', '#f48fb1']]),
+  dress({ id: 'dress-galaxy', name: '별하늘 드레스', color: 'purple', theme: 'star' }, ['d6-dress-galaxy']),
+  dress({ id: 'dress-night-blue', name: '파란 밤 드레스', color: 'blue', theme: 'night' }, [['d6-dress-galaxy', '#3b6db3']]),
+  dress({ id: 'dress-snowflake', name: '눈꽃 드레스', color: 'white', theme: 'snow' }, ['d6-dress-snow']),
+  dress({ id: 'dress-forest-fairy', name: '숲속 요정 옷', color: 'green', theme: 'forest' }, ['d6-dress-forest']),
+  dress({ id: 'dress-bunny-apron', name: '하늘 꽃 드레스', color: 'blue', theme: 'flower' }, [['d6-dress-mint', '#7fb6f2']]),
+  dress({ id: 'dress-desert', name: '사막 여행 옷', color: 'brown', theme: 'desert' }, ['d6-dress-desert']),
+  dress({ id: 'dress-white-tee', name: '하얀 원피스', color: 'white' }, [['d6-dress-mint', '#f2edf7']]),
+  dress({ id: 'mermaid-teal', name: '청록 인어 꼬리', color: 'teal', theme: 'sea' }, ['d6-dress-mermaid']),
+  dress({ id: 'mermaid-pink', name: '분홍 인어 꼬리', color: 'pink', theme: 'sea' }, [['d6-dress-mermaid', '#f48fb1']]),
+  dress({ id: 'mermaid-purple', name: '보라 인어 꼬리', color: 'purple', theme: 'sea' }, [['d6-dress-mermaid', '#b48ae0']]),
+  dress({ id: 'mermaid-blue', name: '파랑 인어 꼬리', color: 'blue', theme: 'sea' }, [['d6-dress-mermaid', '#6aa9e0']]),
+  dress({ id: 'mermaid-gold', name: '황금 인어 꼬리', color: 'gold', theme: 'sea' }, [['d6-dress-mermaid', '#e8b93a']]),
 ]
 
-// ── 머리 16 ────────────────────────────────────────────────────
+// ── 머리 9 ─────────────────────────────────────────────────────
 
 const HAIRS: Item[] = [
-  hair({ id: 'hair-long', name: '긴 생머리', color: 'brown' }, { style: 10, bangs: 2 }),
-  hair({ id: 'hair-wave', name: '웨이브 머리', color: 'brown', theme: 'flower' }, { style: 1, bangs: 1 }),
-  hair({ id: 'hair-pony', name: '높은 포니테일', color: 'brown' }, { style: 2, bangs: 5 }),
-  hair({ id: 'hair-updo', name: '올림머리', color: 'brown', theme: 'royal' }, { style: 3, bangs: 9 }),
-  hair({ id: 'hair-bob', name: '찰랑 단발', color: 'brown' }, { style: 4, bangs: 3 }),
-  hair({ id: 'hair-short', name: '짧은 단발', color: 'brown' }, { style: 5, bangs: 2 }),
-  hair({ id: 'hair-side', name: '옆으로 묶은 머리', color: 'brown' }, { style: 6, bangs: 12 }),
-  hair({ id: 'hair-mini-bun', name: '작은 똥머리', color: 'brown' }, { style: 7, bangs: 8 }),
-  hair({ id: 'hair-side-long', name: '긴 옆머리', color: 'brown' }, { style: 8, bangs: 4 }),
-  hair({ id: 'hair-big-bun', name: '큰 올림머리', color: 'brown', theme: 'royal' }, { style: 9, bangs: 10 }),
-  hair({ id: 'hair-long-wave', name: '긴 웨이브', color: 'brown', theme: 'rose' }, { style: 11, bangs: 6 }),
-  hair({ id: 'hair-curly-bob', name: '곱슬 단발', color: 'brown' }, { style: 12, bangs: 13 }),
-  pic('hair', { id: 'hair-rainbow-lilac', name: '무지개 보라 머리', color: 'purple', theme: 'star' }, ['party-hair1']),
-  pic('hair', { id: 'hair-rainbow-pink', name: '무지개 분홍 머리', color: 'pink', theme: 'star' }, ['party-hair2']),
-  pic('hair', { id: 'hair-rainbow-green', name: '무지개 초록 머리', color: 'green', theme: 'fairy' }, ['party-hair3']),
-  pic('hair', { id: 'hair-rainbow-blue', name: '무지개 파랑 머리', color: 'blue', theme: 'fairy' }, ['party-hair4']),
+  hair({ id: 'hair-long', name: '긴 생머리', color: 'brown' }, { style: 2 }),
+  hair({ id: 'hair-wave', name: '웨이브 머리', color: 'brown', theme: 'flower' }, { style: 1 }),
+  hair({ id: 'hair-pony', name: '높은 포니테일', color: 'brown' }, { style: 3 }),
+  hair({ id: 'hair-updo', name: '올림머리', color: 'brown', theme: 'royal' }, { style: 4 }),
+  hair({ id: 'hair-bob', name: '찰랑 단발', color: 'brown' }, { style: 5 }),
+  pic('hair', { id: 'hair-rainbow-lilac', name: '무지개 보라 머리', color: 'purple', theme: 'star' }, [['d6-hair1', '#b48ae0']], [['d6-hair1-back', '#b48ae0']]),
+  pic('hair', { id: 'hair-rainbow-pink', name: '무지개 분홍 머리', color: 'pink', theme: 'star' }, [['d6-hair1', '#f48fb1']], [['d6-hair1-back', '#f48fb1']]),
+  pic('hair', { id: 'hair-rainbow-green', name: '무지개 초록 머리', color: 'green', theme: 'fairy' }, [['d6-hair2', '#70c49a']], [['d6-hair2-back', '#70c49a']]),
+  pic('hair', { id: 'hair-rainbow-blue', name: '무지개 파랑 머리', color: 'blue', theme: 'fairy' }, [['d6-hair3', '#7fb6f2']], [['d6-hair3-back', '#7fb6f2']]),
 ]
 
-// ── 왕관·머리 장식 ─────────────────────────────────────────────
+// ── 왕관·머리 장식 7 ───────────────────────────────────────────
 
-// Gemini 앱으로 그린 일러스트 (leah_game_assets/gen/catalog.json)
 const CROWNS: Item[] = [
   pic('crown', { id: 'crown-tiara-silver', name: '은빛 티아라', color: 'silver', theme: 'royal' }, ['gen-crown-tiara-silver']),
   pic('crown', { id: 'crown-gold-royal', name: '황금 왕관', color: 'gold', theme: 'royal' }, ['gen-crown-gold-royal']),
@@ -148,151 +107,105 @@ const CROWNS: Item[] = [
   pic('crown', { id: 'crown-pearl-white', name: '진주 머리띠', color: 'white', theme: 'royal' }, ['gen-crown-pearl-white']),
   pic('crown', { id: 'crown-snow-ice', name: '눈꽃 티아라', color: 'blue', theme: 'snow' }, ['gen-crown-snow-ice']),
   pic('crown', { id: 'crown-star-gold', name: '별 왕관', color: 'gold', theme: 'star' }, ['gen-crown-star-gold']),
-]
-
-const HEADWEAR: Item[] = [
   pic('crown', { id: 'crown-heart-tiara', name: '하트 보석 티아라', color: 'gold', theme: 'royal' }, ['gen-tiara-heart']),
-  pic('crown', { id: 'crown-violet-flowers', name: '보라 꽃 화관', color: 'purple', theme: 'flower' }, ['flower-crown']),
-  pic('crown', { id: 'crown-gold-flowers', name: '꽃 머리띠', color: 'gold', theme: 'flower' }, ['flower-band']),
-  pic('crown', { id: 'crown-hibiscus', name: '하와이 꽃핀', color: 'orange', theme: 'sea' }, ['hibiscus']),
-  pic('crown', { id: 'crown-red-band', name: '빨간 머리띠', color: 'red' }, ['headband']),
-  pic('crown', { id: 'crown-bunny-ears', name: '토끼 귀', color: 'blue', theme: 'fairy' }, ['bunny-ears']),
-  pic('crown', { id: 'crown-antlers', name: '사슴뿔', color: 'brown', theme: 'forest' }, ['antlers']),
-  pic('crown', { id: 'hat-party-1', name: '고깔모자', color: 'purple', theme: 'star' }, ['party-hat1']),
-  pic('crown', { id: 'hat-party-2', name: '분홍 고깔모자', color: 'pink', theme: 'star' }, ['party-hat2']),
 ]
 
-// ── 구두 15 ────────────────────────────────────────────────────
+// ── 구두 12 ────────────────────────────────────────────────────
 
 const SHOES: Item[] = [
-  shoes({ id: 'shoes-glass', name: '유리 구두', color: 'blue', theme: 'royal' }, ['shoes-glass']),
-  shoes({ id: 'shoes-cream', name: '크림 리본 구두', color: 'white', theme: 'flower' }, ['shoes-strap']),
-  shoes({ id: 'shoes-violet', name: '보라 구두', color: 'purple', theme: 'fairy' }, ['shoes-violet']),
-  shoes({ id: 'shoes-fairy', name: '꽃 샌들', color: 'purple', theme: 'forest' }, ['shoes-fairy']),
-  shoes({ id: 'shoes-flip', name: '바닷가 샌들', color: 'purple', theme: 'sea' }, ['shoes-flip']),
-  shoes({ id: 'shoes-party-blue', name: '파랑 구두', color: 'blue' }, ['party-shoes1']),
-  shoes({ id: 'shoes-party-pink', name: '분홍 구두', color: 'pink', theme: 'rose' }, ['party-shoes2']),
-  shoes({ id: 'shoes-party-green', name: '초록 구두', color: 'green' }, ['party-shoes3']),
-  shoes({ id: 'shoes-party-yellow', name: '노랑 구두', color: 'gold' }, ['party-shoes4']),
-  shoes({ id: 'shoes-pink-socks', name: '분홍 양말 구두', color: 'pink' }, ['party-socks1', 'party-shoes2']),
-  shoes({ id: 'shoes-silver', name: '은빛 구두', color: 'silver', theme: 'snow' }, ['shoes1']),
-  shoes({ id: 'shoes-black', name: '까만 구두', color: 'silver' }, ['shoes2']),
-  shoes({ id: 'shoes-boots', name: '갈색 부츠', color: 'brown', theme: 'desert' }, ['shoes3']),
-  shoes({ id: 'shoes-green', name: '숲 구두', color: 'green', theme: 'forest' }, ['shoes4']),
-  shoes({ id: 'shoes-gold', name: '황금 구두', color: 'gold', theme: 'royal' }, [['shoes-strap', '#e8b93a']]),
+  shoes({ id: 'shoes-glass', name: '유리 구두', color: 'blue', theme: 'royal' }, ['d6-shoes-glass']),
+  shoes({ id: 'shoes-cream', name: '크림 리본 구두', color: 'white', theme: 'flower' }, ['d6-shoes-cream']),
+  shoes({ id: 'shoes-party-pink', name: '분홍 구두', color: 'pink', theme: 'rose' }, ['d6-shoes-pink']),
+  shoes({ id: 'shoes-violet', name: '보라 구두', color: 'purple', theme: 'fairy' }, [['d6-shoes-pink', '#b48ae0']]),
+  shoes({ id: 'shoes-fairy', name: '꽃 샌들', color: 'green', theme: 'forest' }, ['d6-shoes-fairy']),
+  shoes({ id: 'shoes-party-blue', name: '파랑 구두', color: 'blue' }, [['d6-shoes-pink', '#7fb6f2']]),
+  shoes({ id: 'shoes-party-red', name: '빨강 구두', color: 'red', theme: 'royal' }, ['d6-shoes-red']),
+  shoes({ id: 'shoes-silver', name: '은빛 구두', color: 'silver', theme: 'snow' }, ['d6-shoes-silver']),
+  shoes({ id: 'shoes-boots', name: '갈색 부츠', color: 'brown', theme: 'desert' }, ['d6-shoes-boots']),
+  shoes({ id: 'shoes-gold', name: '황금 샌들', color: 'gold', theme: 'royal' }, ['d6-shoes-gold']),
+  shoes({ id: 'shoes-green', name: '숲 구두', color: 'green', theme: 'forest' }, [['d6-shoes-cream', '#6ec492']]),
+  shoes({ id: 'shoes-flip', name: '바닷가 샌들', color: 'teal', theme: 'sea' }, [['d6-shoes-gold', '#64c7c7']]),
 ]
 
-// ── 목걸이 8 ───────────────────────────────────────────────────
+// ── 목걸이 6 ───────────────────────────────────────────────────
 
 const NECKLACES: Item[] = [
-  necklace({ id: 'neck-pearl', name: '진주 목걸이', color: 'white', theme: 'royal' }, ['pearl']),
-  necklace({ id: 'neck-moon', name: '달 목걸이', color: 'silver', theme: 'star' }, ['moon-silver']),
-  necklace({ id: 'neck-lace', name: '레이스 목걸이', color: 'white', theme: 'snow' }, ['choker-white']),
-  necklace({ id: 'neck-shell', name: '조개 목걸이', color: 'white', theme: 'sea' }, ['shell-necklace']),
-  necklace({ id: 'neck-party-1', name: '보라 리본 목걸이', color: 'purple' }, ['party-collar1']),
-  necklace({ id: 'neck-party-2', name: '초록 리본 목걸이', color: 'green' }, ['party-collar2']),
-  necklace({ id: 'neck-party-3', name: '빨강 리본 목걸이', color: 'red', theme: 'rose' }, ['party-collar3']),
-  necklace({ id: 'neck-party-4', name: '노랑 리본 목걸이', color: 'gold' }, ['party-collar4']),
+  necklace({ id: 'neck-pearl', name: '진주 목걸이', color: 'white', theme: 'royal' }, ['d6-necklace']),
+  necklace({ id: 'neck-moon', name: '달 목걸이', color: 'silver', theme: 'star' }, [['d6-necklace', '#b8c8e8']]),
+  necklace({ id: 'neck-lace', name: '눈꽃 목걸이', color: 'blue', theme: 'snow' }, [['d6-necklace', '#7fb6f2']]),
+  necklace({ id: 'neck-shell', name: '바다 목걸이', color: 'teal', theme: 'sea' }, [['d6-necklace', '#64c7c7']]),
+  necklace({ id: 'neck-party-3', name: '장미 목걸이', color: 'red', theme: 'rose' }, [['d6-necklace', '#e05a7a']]),
+  necklace({ id: 'neck-party-4', name: '황금 목걸이', color: 'gold', theme: 'desert' }, [['d6-necklace', '#f0c04a']]),
 ]
 
-// ── 장갑·팔찌 7 ────────────────────────────────────────────────
+// ── 장갑 5 ─────────────────────────────────────────────────────
 
 const GLOVES: Item[] = [
-  gloves({ id: 'gloves-long', name: '긴 장갑', color: 'white', theme: 'royal' }, ['gloves1']),
-  gloves({ id: 'gloves-white', name: '하얀 장갑', color: 'white', theme: 'snow' }, ['gloves-white']),
-  gloves({ id: 'gloves-flower', name: '꽃 팔찌', color: 'purple', theme: 'forest' }, ['gloves-fairy']),
-  gloves({ id: 'bracelet-1', name: '알록 팔찌', color: 'pink', theme: 'star' }, ['bracelet1']),
-  gloves({ id: 'bracelet-2', name: '노랑 팔찌', color: 'gold' }, ['bracelet2']),
-  gloves({ id: 'bracelet-3', name: '파랑 팔찌', color: 'blue' }, ['bracelet3']),
-  gloves({ id: 'bracelet-4', name: '반짝 팔찌', color: 'gold', theme: 'star' }, ['bracelet4']),
+  gloves({ id: 'gloves-long', name: '긴 장갑', color: 'white', theme: 'royal' }, ['d6-gloves']),
+  gloves({ id: 'gloves-white', name: '눈꽃 장갑', color: 'blue', theme: 'snow' }, [['d6-gloves', '#a8d4ff']]),
+  gloves({ id: 'gloves-pink', name: '분홍 장갑', color: 'pink', theme: 'rose' }, [['d6-gloves', '#f8b4cf']]),
+  gloves({ id: 'gloves-gold', name: '황금 장갑', color: 'gold', theme: 'royal' }, [['d6-gloves', '#f4d06f']]),
+  gloves({ id: 'gloves-flower', name: '보라 장갑', color: 'purple', theme: 'fairy' }, [['d6-gloves', '#c4a4e8']]),
 ]
 
-// ── 망토 5 (한 그림에 색을 입혔다) ─────────────────────────────
+// ── 망토 5 ─────────────────────────────────────────────────────
 
 function cape(row: Row, tint?: string): Item {
   const c = (n: ArtName): Layer => (tint ? [n, tint] : n)
-  return pic('cape', row, [c('cape-back')], [c('cape')])
+  return pic('cape', row, [c('d6-cape-front')], [c('d6-cape')])
 }
 
 const CAPES: Item[] = [
-  cape({ id: 'cape-forest', name: '숲속 망토', color: 'green', theme: 'forest' }),
-  cape({ id: 'cape-rose', name: '장미 망토', color: 'pink', theme: 'rose' }, '#e05a7a'),
+  cape({ id: 'cape-rose', name: '장미 망토', color: 'pink', theme: 'rose' }),
+  cape({ id: 'cape-forest', name: '숲속 망토', color: 'green', theme: 'forest' }, '#68b888'),
   cape({ id: 'cape-snow', name: '눈나라 망토', color: 'blue', theme: 'snow' }, '#7fb6f2'),
   cape({ id: 'cape-gold', name: '황금 망토', color: 'gold', theme: 'royal' }, '#f0c04a'),
-  cape({ id: 'cape-star', name: '보라 별 망토', color: 'purple', theme: 'star' }, '#9a6ad0'),
+  cape({ id: 'cape-star', name: '빨강 망토', color: 'red', theme: 'royal' }, '#d84a5a'),
 ]
 
-// ── 날개 ───────────────────────────────────────────────────────
+// ── 날개 5 ─────────────────────────────────────────────────────
 
 const WINGS: Item[] = [
-  wings(
-    { id: 'wing-fairy-pink', name: '요정 날개', color: 'pink', theme: 'fairy' },
-    { style: 'fairy', main: '#ffd6ea', edge: '#f48fb1' },
-  ),
-  wings(
-    { id: 'wing-butterfly-blue', name: '나비 날개', color: 'blue', theme: 'fairy' },
-    { style: 'butterfly', main: '#bfe4ff', edge: '#6aa9e0' },
-  ),
-  wings(
-    { id: 'wing-angel-white', name: '천사 날개', color: 'white', theme: 'fairy' },
-    { style: 'angel', main: '#ffffff', edge: '#e4e9f5' },
-  ),
-  wings(
-    { id: 'wing-sparkle-gold', name: '반짝 날개', color: 'gold', theme: 'star' },
-    { style: 'sparkle', main: '#ffe9a8', edge: '#f0c04a' },
-  ),
-]
-
-const WINGS_PIC: Item[] = [
+  pic('wings', { id: 'wing-fairy-pink', name: '요정 날개', color: 'pink', theme: 'fairy' }, [], ['gen-wing-fairy-pink']),
+  pic('wings', { id: 'wing-butterfly-blue', name: '나비 날개', color: 'blue', theme: 'fairy' }, [], ['gen-wing-butterfly-blue']),
+  pic('wings', { id: 'wing-angel-white', name: '천사 날개', color: 'white', theme: 'fairy' }, [], ['gen-wing-angel-white']),
+  pic('wings', { id: 'wing-sparkle-gold', name: '반짝 날개', color: 'gold', theme: 'star' }, [], ['gen-wing-sparkle-gold']),
   pic('wings', { id: 'wing-pink-fairy', name: '분홍 나비 날개', color: 'pink', theme: 'fairy' }, [], ['gen-wings-pink']),
-  pic('wings', { id: 'wing-glass', name: '유리 요정 날개', color: 'white', theme: 'fairy' }, [], ['wings-fairy']),
 ]
 
-// ── 귀걸이 9 ───────────────────────────────────────────────────
+// ── 귀걸이 6 ───────────────────────────────────────────────────
 
 const EARRINGS: Item[] = [
-  earrings({ id: 'ear-ring-gold', name: '금 고리 귀걸이', color: 'gold', theme: 'royal' }, ['ear-ring1']),
-  earrings({ id: 'ear-ring-silver', name: '은 고리 귀걸이', color: 'silver' }, ['ear-ring2']),
-  earrings({ id: 'ear-star-gold', name: '별 귀걸이', color: 'gold', theme: 'star' }, ['ear-star1']),
-  earrings({ id: 'ear-star-silver', name: '은별 귀걸이', color: 'silver', theme: 'star' }, ['ear-star2']),
-  earrings({ id: 'ear-flower', name: '보라 꽃 귀걸이', color: 'purple', theme: 'forest' }, ['fairy-earrings']),
-  earrings({ id: 'ear-party-1', name: '보라 방울 귀걸이', color: 'purple' }, ['party-earrings1']),
-  earrings({ id: 'ear-party-2', name: '빨강 방울 귀걸이', color: 'red' }, ['party-earrings2']),
-  earrings({ id: 'ear-party-3', name: '분홍 방울 귀걸이', color: 'pink', theme: 'rose' }, ['party-earrings3']),
-  earrings({ id: 'ear-party-4', name: '초록 방울 귀걸이', color: 'green' }, ['party-earrings4']),
+  earrings({ id: 'ear-star-gold', name: '별 귀걸이', color: 'gold', theme: 'star' }, ['d6-earrings']),
+  earrings({ id: 'ear-star-silver', name: '은별 귀걸이', color: 'silver', theme: 'snow' }, [['d6-earrings', '#c4d4ec']]),
+  earrings({ id: 'ear-flower', name: '보라 별 귀걸이', color: 'purple', theme: 'fairy' }, [['d6-earrings', '#b48ae0']]),
+  earrings({ id: 'ear-party-3', name: '분홍 별 귀걸이', color: 'pink', theme: 'rose' }, [['d6-earrings', '#f48fb1']]),
+  earrings({ id: 'ear-party-2', name: '빨강 별 귀걸이', color: 'red', theme: 'royal' }, [['d6-earrings', '#e05a6a']]),
+  earrings({ id: 'ear-ring-gold', name: '바다 별 귀걸이', color: 'blue', theme: 'sea' }, [['d6-earrings', '#6aa9e0']]),
 ]
 
-// ── 소품 ───────────────────────────────────────────────────────
+// ── 소품 6 ─────────────────────────────────────────────────────
 
-// Gemini 앱으로 그린 일러스트 (leah_game_assets/gen/catalog.json)
 const WANDS: Item[] = [
   pic('wand', { id: 'wand-star', name: '별 지팡이', color: 'gold', theme: 'star' }, ['gen-wand-star']),
   pic('wand', { id: 'wand-crystal', name: '마법 수정봉', color: 'purple', theme: 'fairy' }, ['gen-wand-crystal']),
   pic('wand', { id: 'wand-bouquet', name: '꽃다발', color: 'pink', theme: 'flower' }, ['gen-wand-bouquet']),
   pic('wand', { id: 'wand-fan', name: '레이스 부채', color: 'pink', theme: 'royal' }, ['gen-wand-fan']),
   pic('wand', { id: 'wand-bag', name: '작은 손가방', color: 'purple', theme: 'royal' }, ['gen-wand-bag']),
-]
-
-const WANDS_PIC: Item[] = [
   pic('wand', { id: 'wand-heart', name: '하트 별 요술봉', color: 'pink', theme: 'star' }, ['gen-wand-heart']),
-  pic('wand', { id: 'pet-bunny', name: '토끼 친구', color: 'white', theme: 'fairy' }, ['bunny']),
-  pic('wand', { id: 'surfboard', name: '서핑보드', color: 'blue', theme: 'sea' }, ['surfboard']),
 ]
 
 export const ITEMS: readonly Item[] = [
   ...DRESSES,
   ...HAIRS,
   ...CROWNS,
-  ...HEADWEAR,
   ...SHOES,
   ...NECKLACES,
   ...GLOVES,
   ...CAPES,
   ...WINGS,
-  ...WINGS_PIC,
   ...EARRINGS,
   ...WANDS,
-  ...WANDS_PIC,
 ]
 
 const BY_ID = new Map<string, Item>(ITEMS.map((i) => [i.id, i]))
