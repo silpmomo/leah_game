@@ -72,11 +72,10 @@ export function createGiftApp(store: Store, audio: Audio, seed = Date.now()): Ga
     },
 
     update(dt: number): void {
-      particles = stepParticles(particles, dt / 1000)
+      particles = stepParticles(particles, dt)
       if (!spinning) return
-      const s = dt / 1000
-      wheelAngle += wheelVel * s
-      wheelVel *= Math.pow(0.28, s)
+      wheelAngle += wheelVel * dt
+      wheelVel *= Math.pow(0.28, dt)
       if (wheelVel < 0.25) {
         wheelVel = 0
         spinning = false

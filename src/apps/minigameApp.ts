@@ -149,13 +149,14 @@ export function createMinigameApp(store: Store, audio: Audio, seed = Date.now())
     },
 
     update(dt: number): void {
-      particles = stepParticles(particles, dt / 1000)
+      const dtMs = dt * 1000
+      particles = stepParticles(particles, dt)
 
       if (sub === 'balloon' && !done) {
         const spec = stageSpec(currentStage)
-        remainMs = Math.max(0, remainMs - dt)
-        balloons = stepBalloons(balloons, dt)
-        spawnMs -= dt
+        remainMs = Math.max(0, remainMs - dtMs)
+        balloons = stepBalloons(balloons, dtMs)
+        spawnMs -= dtMs
         if (spawnMs <= 0 && balloons.length < spec.maxOnScreen) {
           balloons.push(spawnBalloon(nextBalloonId++, rng, spec.speedMul))
           spawnMs = spec.spawnMs * (0.8 + rng.next() * 0.4)
@@ -166,20 +167,20 @@ export function createMinigameApp(store: Store, audio: Audio, seed = Date.now())
       }
 
       if (sub === 'pet') {
-        pet = decayPet(pet, dt)
-        petSaveAccumMs += dt
+        pet = decayPet(pet, dtMs)
+        petSaveAccumMs += dtMs
         if (petSaveAccumMs >= 5000) {
           petSaveAccumMs = 0
           savePet()
         }
         if (pet.moodMs > 0) {
-          pet = { ...pet, moodMs: Math.max(0, pet.moodMs - dt) }
+          pet = { ...pet, moodMs: Math.max(0, pet.moodMs - dtMs) }
           if (pet.moodMs === 0) {
             pet = { ...pet, mood: 'idle' }
           }
         }
         if (petToastMs > 0) {
-          petToastMs = Math.max(0, petToastMs - dt)
+          petToastMs = Math.max(0, petToastMs - dtMs)
           if (petToastMs === 0) petToast = null
         }
       }
