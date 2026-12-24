@@ -11,7 +11,7 @@ export type Xf = readonly [number, number, number]
 
 export const XF = {
   /** 벡터 틀의 왕관 띠(78..122, y 26~50) → 6등신 머리 위 */
-  crown: [1.25, -25, 0],
+  crown: [1.08, -8, -18],
   /** 날개 — 등 가운데, 어깨 높이 */
   wings: [1.25, -25, 65],
   /** 오른손(130, 226) → 6등신 오른손 */

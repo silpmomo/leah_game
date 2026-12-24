@@ -76,8 +76,8 @@ describe('벡터 소품 옮기기', () => {
   it('왕관 띠 가운데가 머리 위쪽에 온다', () => {
     const [x, y] = xfPoint(XF.crown, 100, 26)
     expect(x).toBeCloseTo(100, 0)
-    expect(y).toBeGreaterThan(30)
-    expect(y).toBeLessThan(110)
+    expect(y).toBeGreaterThan(5)
+    expect(y).toBeLessThan(40)
   })
 })
 
