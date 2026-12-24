@@ -53,14 +53,28 @@ export function bodyShapes(): Shape[] {
 
 // ── 얼굴 ───────────────────────────────────────────────────────
 
-export type Expression = 'smile' | 'happy' | 'wink' | 'surprise' | 'sparkle'
+export type Expression = 'smile' | 'happy' | 'wink' | 'surprise' | 'sparkle' | 'sleep'
 
 /**
  * 표정 오버레이.
- * 기본 얼굴은 d6-body 에 그려져 있고, 기쁨·반짝임일 때 볼터치와 별 반짝임을 더한다.
+ * 기본 얼굴은 d6-body 에 그려져 있고, 기쁨·반짝임·잠자기일 때 눈·볼터치·별을 더한다.
  */
 export function faceShapes(expr: Expression = 'smile'): Shape[] {
   const out: Shape[] = []
+  if (expr === 'sleep') {
+    // 감은 눈 (부드러운 피부색 눈꺼풀 + 아래로 감긴 속눈썹 곡선 + 볼터치)
+    const ey = A.eyeY
+    const by = ey + 12
+    out.push(
+      { d: `M${A.headCx - 16},${ey} a7,5 0 1,0 14,0 a7,5 0 1,0 -14,0`, fill: '#f6d6c3' },
+      { d: `M${A.headCx + 2},${ey} a7,5 0 1,0 14,0 a7,5 0 1,0 -14,0`, fill: '#f6d6c3' },
+      { d: `M${A.headCx - 14},${ey} Q${A.headCx - 9},${ey + 4.5} ${A.headCx - 4},${ey}`, stroke: '#4a3228', lw: 1.8, cap: 'round' },
+      { d: `M${A.headCx + 4},${ey} Q${A.headCx + 9},${ey + 4.5} ${A.headCx + 14},${ey}`, stroke: '#4a3228', lw: 1.8, cap: 'round' },
+      { d: `M${A.headCx - 16},${by} a5,3 0 1,0 10,0 a5,3 0 1,0 -10,0`, fill: 'rgba(255,140,170,0.34)' },
+      { d: `M${A.headCx + 6},${by} a5,3 0 1,0 10,0 a5,3 0 1,0 -10,0`, fill: 'rgba(255,140,170,0.34)' },
+    )
+    return out
+  }
   if (expr !== 'smile') {
     const by = A.eyeY + 12
     out.push(

@@ -28,9 +28,9 @@ import { DOLL_BOX as CLOSET_DOLL_BOX, drawStage } from './closetScreen'
 
 const CARD_X = 198
 const CARD_W = VIEW_W - CARD_X - 8
-const CARD_H = 80
-const CARD_GAP = 8
-const CARD_TOP = 96
+const CARD_H = 65
+const CARD_GAP = 6
+const CARD_TOP = 84
 
 /** 허브의 인형 자리 — 옷장과 같은 폭이라 같은 크기로 보인다 */
 export const HUB_DOLL_BOX: Rect = { x: 0, y: 120, w: CLOSET_DOLL_BOX.w - 4, h: 450 }
@@ -112,25 +112,25 @@ export function drawHub(ctx: CanvasRenderingContext2D, v: HubView): void {
 
     // 왼쪽 원형 아이콘
     paintShape(ctx, {
-      d: circlePath(r.x + 26, r.y + r.h / 2, 20),
+      d: circlePath(r.x + 24, r.y + r.h / 2, 18),
       fill: ready ? g.accent : UI.lavenderSoft,
     })
-    paintShape(ctx, { d: circlePath(r.x + 26, r.y + r.h / 2, 20), stroke: UI.white, lw: 2 })
-    text(ctx, g.emoji, r.x + 26, r.y + r.h / 2 + 1, { size: 20 })
+    paintShape(ctx, { d: circlePath(r.x + 24, r.y + r.h / 2, 18), stroke: UI.white, lw: 2 })
+    text(ctx, g.emoji, r.x + 24, r.y + r.h / 2 + 1, { size: 18 })
 
-    text(ctx, g.title, r.x + 52, r.y + 26, {
-      size: 14,
+    text(ctx, g.title, r.x + 48, r.y + 22, {
+      size: 13,
       bold: true,
       align: 'left',
       color: ready ? UI.ink : UI.inkDim,
-      maxW: r.w - 60,
+      maxW: r.w - 56,
     })
-    text(ctx, v.labels[g.id] ?? '', r.x + 52, r.y + 48, {
+    text(ctx, v.labels[g.id] ?? '', r.x + 48, r.y + 42, {
       size: 8.5,
       bold: true,
       align: 'left',
       color: ready ? UI.inkSoft : UI.inkDim,
-      maxW: r.w - 60,
+      maxW: r.w - 56,
     })
     text(ctx, ready ? '▶' : '🔒', r.x + r.w - 14, r.y + r.h - 14, {
       size: 10,

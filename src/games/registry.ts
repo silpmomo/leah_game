@@ -62,6 +62,22 @@ export const GAMES: readonly GameEntry[] = [
     accent: '#b48ae0',
     emoji: '🌈',
   },
+  {
+    id: 'minigame',
+    title: '미니게임',
+    subtitle: '풍선 팡팡 · 강아지 돌보기',
+    status: 'ready',
+    accent: '#ff9ec7',
+    emoji: '🎈',
+  },
+  {
+    id: 'gift',
+    title: '오늘의 선물',
+    subtitle: '매일 선물 상자와 행운 룰렛',
+    status: 'ready',
+    accent: '#ffb74d',
+    emoji: '🎁',
+  },
 ]
 
 export function gameById(id: string): GameEntry | undefined {

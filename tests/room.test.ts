@@ -1,20 +1,26 @@
 import { describe, expect, it } from 'vitest'
 import { FURNITURE, furnitureOf } from '../src/room/items'
 import {
+  DEFAULT_DOLL_POS,
   FLOOR_BAND,
   MAX_ITEMS,
   ROOM_H,
   ROOM_W,
   WALL_BAND,
+  clampDoll,
   countOf,
   drawOrder,
   hasKind,
+  hitDoll,
   moveTo,
+  nearbyFurniture,
   pickAt,
   place,
   removeAt,
   sanitizeLayout,
+  sanitizeRooms,
   snap,
+  toggleAt,
 } from '../src/room/rules'
 
 describe('가구 목록', () => {

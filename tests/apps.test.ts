@@ -362,6 +362,37 @@ describe('방 꾸미기 조작', () => {
     app.pointerDown(180, roomUi.ROOM_RECT.y + 340)
     expect(store.room()[0]!.kind).toBe(FURNITURE[roomUi.PER_PAGE]!.kind)
   })
+
+  it('방 탭을 누르면 공간이 전환되고 각 방 배치가 따로 저장된다', () => {
+    app.pointerDown(...center(roomUi.paletteRect(0)))
+    app.pointerDown(120, roomUi.ROOM_RECT.y + 340)
+    expect(store.roomId()).toBe('bedroom')
+    expect(store.room().length).toBe(1)
+
+    app.pointerDown(...center(roomUi.roomTabRect(1))) // 정원
+    expect(store.roomId()).toBe('garden')
+    expect(store.room().length).toBe(0)
+    app.pointerDown(160, roomUi.ROOM_RECT.y + 340)
+    expect(store.room().length).toBe(1)
+    expect(store.totalRoomItems()).toBe(2)
+
+    app.pointerDown(...center(roomUi.roomTabRect(0))) // 다시 침실
+    expect(store.room().length).toBe(1)
+  })
+
+  it('놓인 가구를 짧게 두드리면 기믹 효과가 켜지고 다시 두드리면 꺼진다', () => {
+    app.pointerDown(...center(roomUi.paletteRect(0)))
+    app.pointerDown(120, roomUi.ROOM_RECT.y + 340)
+    expect(store.room()[0]!.active).toBeUndefined()
+
+    app.pointerDown(120, roomUi.ROOM_RECT.y + 330)
+    app.pointerUp(120, roomUi.ROOM_RECT.y + 330)
+    expect(store.room()[0]!.active).toBe(true)
+
+    app.pointerDown(120, roomUi.ROOM_RECT.y + 330)
+    app.pointerUp(120, roomUi.ROOM_RECT.y + 330)
+    expect(store.room()[0]!.active).toBeUndefined()
+  })
 })
 
 describe('스티커 앨범 조작', () => {

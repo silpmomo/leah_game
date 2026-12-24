@@ -27,7 +27,16 @@ import {
 } from '../closet/state'
 import { MISSIONS } from '../runway/missions'
 import { clearedCount, sanitizeProgress, threeStarCount, type Progress } from '../runway/rules'
-import { sanitizeLayout, type Placed } from '../room/rules'
+import {
+  ROOMS,
+  isRoomId,
+  sanitizeRooms,
+  type Placed,
+  type RoomId,
+  type RoomSet,
+} from '../room/rules'
+import { sanitizeMinigame, type MinigameProgress } from '../minigame/rules'
+import { sanitizeGift, type GiftState } from '../gift/rules'
 import {
   emptyAlbum,
   grant as grantStickers,
@@ -46,7 +55,10 @@ const K = {
   runway: storageKey('runway', 'progress'),
   crowns: storageKey('crown', 'designs'),
   room: storageKey('room', 'layout'),
+  roomId: storageKey('room', 'active'),
   album: storageKey('album', 'book'),
+  minigame: storageKey('minigame', 'progress'),
+  gift: storageKey('gift', 'state'),
 }
 
 export type Store = ReturnType<typeof createStore>
@@ -58,8 +70,11 @@ export function createStore() {
   let tints: Tints = loadJson(K.tints, sanitizeTints)
   let runway: Progress = loadJson(K.runway, sanitizeProgress)
   let crowns: CrownDesign[] = loadJson(K.crowns, sanitizeDesigns)
-  let room: Placed[] = loadJson(K.room, sanitizeLayout)
+  let rooms: RoomSet = loadJson(K.room, sanitizeRooms)
+  let activeRoom: RoomId = loadJson(K.roomId, (v) => (isRoomId(v) ? v : 'bedroom'))
   let album: Album = loadJson(K.album, sanitizeAlbum)
+  let minigame: MinigameProgress = loadJson(K.minigame, sanitizeMinigame)
+  let gift: GiftState = loadJson(K.gift, sanitizeGift)
 
   /** 새로 받은 스티커 — 화면이 하나씩 꺼내 보여준다 */
   const stickerQueue: string[] = []
@@ -77,8 +92,13 @@ export function createStore() {
     return itemById(id)
   }
 
+  function allRoomItems(): Placed[] {
+    return ROOMS.flatMap((r) => rooms[r.id])
+  }
+
   function world(): World {
     const worn = outfitItems(outfit, resolve)
+    const placed = allRoomItems()
     return {
       dressTotal: itemsOf('dress').length,
       hairTotal: itemsOf('hair').length,
@@ -93,9 +113,9 @@ export function createStore() {
       crownDesigns: crowns.length,
       crownFullGems: crowns.some((d) => filledSlots(d) >= 8),
       crownWorn: isCustomCrownId(outfit.crown),
-      roomItems: room.length,
-      roomHasPet: room.some((p) => p.kind === 'puppy'),
-      roomHasParty: room.some((p) => p.kind === 'cake') && room.some((p) => p.kind === 'balloon'),
+      roomItems: placed.length,
+      roomHasPet: placed.some((p) => p.kind === 'puppy'),
+      roomHasParty: placed.some((p) => p.kind === 'cake') && placed.some((p) => p.kind === 'balloon'),
     }
   }
 
@@ -161,11 +181,32 @@ export function createStore() {
       check()
     },
 
-    room: (): readonly Placed[] => room,
+    roomId: (): RoomId => activeRoom,
+    setRoomId(id: RoomId): void {
+      activeRoom = id
+      saveJson(K.roomId, activeRoom)
+    },
+
+    roomOf: (id: RoomId): readonly Placed[] => rooms[id],
+    totalRoomItems: (): number => allRoomItems().length,
+
+    room: (): readonly Placed[] => rooms[activeRoom],
     setRoom(next: Placed[]): void {
-      room = next
-      saveJson(K.room, room)
+      rooms = { ...rooms, [activeRoom]: next }
+      saveJson(K.room, rooms)
       check()
+    },
+
+    minigame: (): MinigameProgress => minigame,
+    setMinigame(next: MinigameProgress): void {
+      minigame = sanitizeMinigame(next)
+      saveJson(K.minigame, minigame)
+    },
+
+    gift: (): GiftState => gift,
+    setGift(next: GiftState): void {
+      gift = sanitizeGift(next)
+      saveJson(K.gift, gift)
     },
 
     album: (): Album => album,

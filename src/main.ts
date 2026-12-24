@@ -18,6 +18,8 @@ import { createRunwayApp } from './apps/runwayApp'
 import { createCrownApp } from './apps/crownApp'
 import { createRoomApp } from './apps/roomApp'
 import { createAlbumApp } from './apps/albumApp'
+import { createMinigameApp } from './apps/minigameApp'
+import { createGiftApp } from './apps/giftApp'
 import type { GameApp } from './apps/types'
 import { drawHub, hubHitTest } from './ui/hub'
 import { drawRotateOverlay, isLandscape } from './ui/orientation'
@@ -43,15 +45,16 @@ try {
  * 인형 그림을 미리 불러 둔다 — 맨 인형(얼굴 표정 전부)과 옷장 아이템들.
  * 머리 색 그림(7색 x 머리 12개)은 견본을 누를 때 불러도 충분하다.
  */
-preloadArt(
-  [
+preloadArt([
+  ...[
     ...composeDoll({}),
     ...composeDoll({}, { expr: 'happy' }),
     ...composeDoll({}, { expr: 'sparkle' }),
     ...composeDoll({}, { expr: 'surprise' }),
     ...ITEMS.flatMap((i) => [...(i.back ?? []), ...i.front]),
   ].flatMap((s) => (s.img ? [s.img.name] : [])),
-)
+  'room-puppy',
+])
 
 const store = createStore()
 const audio = createAudio()
@@ -63,6 +66,8 @@ const APPS: Record<string, GameApp> = {
   crown: createCrownApp(store, audio),
   room: createRoomApp(store, audio),
   album: createAlbumApp(store, audio),
+  minigame: createMinigameApp(store, audio),
+  gift: createGiftApp(store, audio),
 }
 
 /** 'hub' 또는 놀이 id */
