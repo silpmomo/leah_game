@@ -28,14 +28,18 @@ export const DAILY_PANEL_RECT: Rect = { x: 16, y: 86, w: VIEW_W - 32, h: 126 }
 export const DAILY_CLAIM_RECT: Rect = { x: 64, y: 168, w: VIEW_W - 128, h: 36 }
 export const WHEEL_PANEL_RECT: Rect = { x: 16, y: 220, w: VIEW_W - 32, h: 404 }
 export const SPIN_RECT: Rect = { x: 66, y: 504, w: VIEW_W - 132, h: 48 }
+const BANNER_RECT: Rect = { x: 30, y: 562, w: VIEW_W - 60, h: 48 }
+/** 깜짝 코디가 나왔을 때만 배너 오른쪽에 뜬다 */
+export const WEAR_RECT: Rect = { x: 232, y: 568, w: 90, h: 34 }
 
 const WHEEL_CX = VIEW_W / 2
 const WHEEL_CY = 378
 const WHEEL_R = 104
 
-export function giftHit(px: number, py: number): 'claim' | 'spin' | null {
+export function giftHit(px: number, py: number): 'claim' | 'spin' | 'wear' | null {
   if (inRect(DAILY_CLAIM_RECT, px, py)) return 'claim'
   if (inRect(SPIN_RECT, px, py)) return 'spin'
+  if (inRect(WEAR_RECT, px, py)) return 'wear'
   return null
 }
 
@@ -46,6 +50,8 @@ export type GiftView = {
   spinning: boolean
   banner: string | null
   bannerEmoji: string
+  /** 아직 안 입은 깜짝 코디가 있는가 */
+  canWear: boolean
   muted: boolean
   stickers: number
 }
@@ -133,16 +139,18 @@ export function drawGiftScreen(ctx: CanvasRenderingContext2D, v: GiftView): void
   )
 
   // 결과 배너
-  const bannerRect: Rect = { x: 30, y: 562, w: VIEW_W - 60, h: 48 }
+  const bannerRect = BANNER_RECT
   fillRRect(ctx, bannerRect, 14, '#fff7e8')
   strokeRRect(ctx, bannerRect, 14, UI.creamLine, 1.6)
   if (v.banner) {
-    text(ctx, `${v.bannerEmoji} ${v.banner}`, VIEW_W / 2, bannerRect.y + 24, {
+    const textW = (v.canWear ? WEAR_RECT.x : bannerRect.x + bannerRect.w) - bannerRect.x
+    text(ctx, `${v.bannerEmoji} ${v.banner}`, bannerRect.x + textW / 2, bannerRect.y + 24, {
       size: 12,
       bold: true,
       color: UI.ink,
-      maxW: bannerRect.w - 20,
+      maxW: textW - 20,
     })
+    if (v.canWear) drawButton(ctx, WEAR_RECT, '👗 입어 보기', { accent: UI.pinkSoft, size: 11 })
   } else {
     text(ctx, '✨ 룰렛을 돌려 코디·가구·별 선물을 받아보세요!', VIEW_W / 2, bannerRect.y + 24, {
       size: 10.5,

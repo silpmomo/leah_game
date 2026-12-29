@@ -18,14 +18,19 @@ vi.stubGlobal('window', {
 
 const { createStore } = await import('../src/apps/store')
 const { createRoomApp } = await import('../src/apps/roomApp')
+const { createGiftApp } = await import('../src/apps/giftApp')
 const { sanitizeOutfit } = await import('../src/closet/state')
-const { itemById } = await import('../src/doll/wardrobe')
+const { itemById, itemsOf } = await import('../src/doll/wardrobe')
 const { SLOTS } = await import('../src/doll/custom')
 const { STAGE, slotPoint } = await import('../src/ui/crownScreen')
+const { SPIN_RECT, WEAR_RECT } = await import('../src/ui/giftScreen')
 const { ROOM_RECT } = await import('../src/ui/roomScreen')
+const { BACK_RECT } = await import('../src/render/ui')
+const { WHEEL_SLOTS, wheelAngleFor, wheelIndexAtAngle } = await import('../src/gift/rules')
 const { DEFAULT_DOLL_POS, MAX_ITEMS } = await import('../src/room/rules')
 
 type Store = ReturnType<typeof createStore>
+type Kind = (typeof WHEEL_SLOTS)[number]['kind']
 
 const silentAudio = {
   play: () => {},
@@ -37,6 +42,11 @@ const silentAudio = {
   stopBgm: () => {},
   state: () => 'none',
 }
+
+const center = (r: { x: number; y: number; w: number; h: number }): [number, number] => [
+  r.x + r.w / 2,
+  r.y + r.h / 2,
+]
 
 function newStore(): Store {
   mem.clear()
@@ -130,5 +140,95 @@ describe('품에 안은 소품', () => {
     expect(store.room()).toHaveLength(MAX_ITEMS)
     expect(store.room()[0]!.kind).toBe('bed')
     expect(store.held()).toBe('teddy')
+  })
+})
+
+describe('행운 룰렛', () => {
+  /** 원하는 칸이 나올 때까지 씨앗을 바꿔 가며 돌리기 시작한다 (작은 씨앗은 첫 값이 몰린다) */
+  function spinFor(kind: Kind, prepare: (s: Store) => void = () => {}) {
+    for (let seed = 1; seed < 300; seed++) {
+      const store = newStore()
+      prepare(store)
+      const app = createGiftApp(store, silentAudio, seed * 7919 * 104729)
+      app.enter()
+      app.pointerDown(...center(SPIN_RECT))
+      const slot = WHEEL_SLOTS.find((s) => s.id === store.gift().pendingSpin)
+      if (slot?.kind === kind) return { store, app }
+    }
+    throw new Error(`${kind} 칸이 나오지 않았다`)
+  }
+  const finish = (app: ReturnType<typeof createGiftApp>): void => {
+    for (let i = 0; i < 60 * 10 && app.screen() === 'spinning'; i++) app.update(1 / 60)
+    expect(app.screen()).toBe('gift')
+  }
+
+  it('정한 칸 위에 바늘이 멈추는 각도를 만든다', () => {
+    for (let i = 0; i < WHEEL_SLOTS.length; i++) {
+      for (const from of [0, 1.3, 40]) {
+        for (const f of [0.15, 0.5, 0.85]) {
+          const to = wheelAngleFor(i, from, f)
+          expect(wheelIndexAtAngle(to)).toBe(i)
+          expect(to - from).toBeGreaterThan(Math.PI * 2 * 3)
+        }
+      }
+    }
+  })
+
+  it('끝까지 돌면 선물을 한 번만 준다', () => {
+    const { store, app } = spinFor('stars')
+    finish(app)
+    expect(store.gift().stars).toBe(3)
+    app.enter()
+    expect(store.gift().stars).toBe(3)
+    expect(store.gift().spinsLeft).toBe(2)
+  })
+
+  it('도는 중에 뒤로 나가도 선물을 준다', () => {
+    const { store, app } = spinFor('stars')
+    expect(app.pointerDown(...center(BACK_RECT))).toBe('hub')
+    expect(store.gift().stars).toBe(3)
+  })
+
+  it('도는 중에 Escape 로 나가도 선물을 준다', () => {
+    const { store, app } = spinFor('stars')
+    expect(app.escape()).toBe('hub')
+    expect(store.gift().stars).toBe(3)
+  })
+
+  it('도는 중에 새로고침해도 다시 들어오면 선물을 준다', () => {
+    spinFor('stars')
+    const again = createStore()
+    createGiftApp(again, silentAudio, 1).enter()
+    expect(again.gift().stars).toBe(3)
+    expect(createStore().gift().pendingSpin).toBeUndefined()
+  })
+
+  it('깜짝 코디는 입어 보기를 눌러야 갈아입는다', () => {
+    const mine = { dress: itemsOf('dress')[0]!.id }
+    const { store, app } = spinFor('outfit', (s) => s.setOutfit(mine))
+    finish(app)
+    expect(store.outfit()).toEqual(mine)
+    app.pointerDown(...center(WEAR_RECT))
+    expect(store.outfit()).not.toEqual(mine)
+    expect(store.outfit().hair).toBeDefined()
+
+    // 한 번 입으면 단추는 사라진다
+    store.setOutfit(mine)
+    app.pointerDown(...center(WEAR_RECT))
+    expect(store.outfit()).toEqual(mine)
+  })
+
+  it('방이 가득 차면 가구 대신 별을 준다', () => {
+    const full = [bed, ...lamps(MAX_ITEMS - 1)]
+    const { store, app } = spinFor('cake', (s) => s.setRoom(full))
+    finish(app)
+    expect(store.room()).toEqual(full)
+    expect(store.gift().stars).toBe(3)
+  })
+
+  it('방에 자리가 있으면 가구를 놓는다', () => {
+    const { store, app } = spinFor('cake')
+    finish(app)
+    expect(store.room().map((p) => p.kind)).toEqual(['cake'])
   })
 })

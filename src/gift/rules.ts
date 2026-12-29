@@ -16,6 +16,8 @@ export type GiftState = {
   stars: number
   /** 총 선물 수령 횟수 */
   claimedCount: number
+  /** 돌리기 시작했지만 아직 안 준 룰렛 칸. 도중에 나가거나 꺼져도 다음에 준다 */
+  pendingSpin?: string
 }
 
 export function todayKey(now: Date = new Date()): string {
@@ -58,6 +60,7 @@ export function sanitizeGift(v: unknown): GiftState {
     spinsLeft,
     stars,
     claimedCount,
+    ...(wheelSlotById(o.pendingSpin) ? { pendingSpin: o.pendingSpin } : {}),
   }
 }
 
@@ -135,6 +138,21 @@ export const WHEEL_SLOTS: readonly WheelSlot[] = [
   { id: 'w-balloon', emoji: '🎈', label: '무지개 풍선', color: '#a8e6cf', kind: 'balloon' },
   { id: 'w-puppy', emoji: '🐶', label: '강아지 친구', color: '#b5e2fa', kind: 'puppy' },
 ]
+
+export function wheelSlotById(id: unknown): WheelSlot | undefined {
+  return WHEEL_SLOTS.find((s) => s.id === id)
+}
+
+/**
+ * index 칸이 12시에 오는 각도. from 에서 적어도 세 바퀴를 더 돈다.
+ * frac(0..1)은 칸 안에서 멈출 자리 — 늘 한가운데면 짜 맞춘 듯 보인다.
+ */
+export function wheelAngleFor(index: number, from: number, frac: number): number {
+  const turn = Math.PI * 2
+  const target = -((index + frac) * turn) / WHEEL_SLOTS.length
+  const min = from + turn * 3
+  return target + Math.ceil((min - target) / turn) * turn
+}
 
 /** 12시 포인터가 가리키는 슬롯 인덱스 계산 (angle 은 라디안, 시계방향 회전) */
 export function wheelIndexAtAngle(angle: number): number {
