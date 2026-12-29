@@ -77,7 +77,7 @@ const K = { puzzle: storageKey('puzzle', 'progress') }   // leah_game.puzzle.pro
 | 모듈 | 쓰임 |
 |---|---|
 | `core/loop.ts` | 고정 timestep 루프 |
-| `core/audio.ts` | WebAudio 합성 (SFX 표에 항목 추가) |
+| `core/audio.ts` | 음원 재생 (효과음은 `public/audio/sfx_이름.mp3` 를 넣고 `SFX_NAMES` 에 추가) |
 | `engine/view.ts` | 화면 규격(360x640)·사각형 유틸 |
 | `engine/shapes.ts` | 경로 생성기 (원·별·하트·치마…) |
 | `engine/particles.ts` | 색종이·반짝이 |
