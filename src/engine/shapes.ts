@@ -52,6 +52,8 @@ export type Shape = {
   d: string
   /** 있으면 경로 대신 이 그림을 그린다 */
   img?: ImgRef
+  /** 그림에서 이 상자 안만 그린다 (인형 좌표) */
+  clip?: { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
   /**
    * 그림이 아직 안 왔거나 없을 때 대신 그릴 벡터. 방 가구·배경·보석처럼 원래 벡터로
    * 그리던 것을 일러스트로 바꿀 때, 그림 없이(테스트·에셋 미설치) 돌아도 비지 않게

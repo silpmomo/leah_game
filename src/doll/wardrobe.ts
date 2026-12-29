@@ -54,7 +54,7 @@ function hair(row: Row, h: HairStyle): Item {
   return { ...row, cat: 'hair', back, front, hair: h, thumb: artBounds(names, 4) }
 }
 
-const dress = (row: Row, front: readonly Layer[]): Item => pic('dress', row, front)
+const dress = (row: Row & { tail?: boolean }, front: readonly Layer[]): Item => pic('dress', row, front)
 const shoes = (row: Row, front: readonly Layer[]): Item => pic('shoes', row, front)
 const necklace = (row: Row, front: readonly Layer[]): Item => pic('necklace', row, front)
 const gloves = (row: Row, front: readonly Layer[]): Item => pic('gloves', row, front)
@@ -78,11 +78,11 @@ const DRESSES: Item[] = [
   dress({ id: 'dress-bunny-apron', name: '하늘 꽃 드레스', color: 'blue', theme: 'flower' }, [['d6-dress-mint', '#7fb6f2']]),
   dress({ id: 'dress-desert', name: '사막 여행 옷', color: 'brown', theme: 'desert' }, ['d6-dress-desert']),
   dress({ id: 'dress-white-tee', name: '하얀 원피스', color: 'white' }, [['d6-dress-mint', '#f2edf7']]),
-  dress({ id: 'mermaid-teal', name: '청록 인어 꼬리', color: 'teal', theme: 'sea' }, ['d6-dress-mermaid']),
-  dress({ id: 'mermaid-pink', name: '분홍 인어 꼬리', color: 'pink', theme: 'sea' }, [['d6-dress-mermaid', '#f48fb1']]),
-  dress({ id: 'mermaid-purple', name: '보라 인어 꼬리', color: 'purple', theme: 'sea' }, [['d6-dress-mermaid', '#b48ae0']]),
-  dress({ id: 'mermaid-blue', name: '파랑 인어 꼬리', color: 'blue', theme: 'sea' }, [['d6-dress-mermaid', '#6aa9e0']]),
-  dress({ id: 'mermaid-gold', name: '황금 인어 꼬리', color: 'gold', theme: 'sea' }, [['d6-dress-mermaid', '#e8b93a']]),
+  dress({ id: 'mermaid-teal', name: '청록 인어 꼬리', color: 'teal', theme: 'sea', tail: true }, ['d6-dress-mermaid']),
+  dress({ id: 'mermaid-pink', name: '분홍 인어 꼬리', color: 'pink', theme: 'sea', tail: true }, [['d6-dress-mermaid', '#f48fb1']]),
+  dress({ id: 'mermaid-purple', name: '보라 인어 꼬리', color: 'purple', theme: 'sea', tail: true }, [['d6-dress-mermaid', '#b48ae0']]),
+  dress({ id: 'mermaid-blue', name: '파랑 인어 꼬리', color: 'blue', theme: 'sea', tail: true }, [['d6-dress-mermaid', '#6aa9e0']]),
+  dress({ id: 'mermaid-gold', name: '황금 인어 꼬리', color: 'gold', theme: 'sea', tail: true }, [['d6-dress-mermaid', '#e8b93a']]),
 ]
 
 // ── 머리 9 ─────────────────────────────────────────────────────

@@ -56,7 +56,14 @@ export function paintShape(ctx: CanvasRenderingContext2D, s: Shape): void {
     }
     const prev = ctx.globalAlpha
     if (s.alpha !== undefined) ctx.globalAlpha = prev * s.alpha
+    if (s.clip) {
+      ctx.save()
+      ctx.beginPath()
+      ctx.rect(s.clip.x, s.clip.y, s.clip.w, s.clip.h)
+      ctx.clip()
+    }
     ctx.drawImage(im, s.img.x, s.img.y, s.img.w, s.img.h)
+    if (s.clip) ctx.restore()
     ctx.globalAlpha = prev
     return
   }

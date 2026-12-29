@@ -147,11 +147,11 @@ export function composeDoll(outfit: Outfit, opts: ComposeOpts = {}): Shape[] {
     ...(wings?.back ?? []), // 10 날개
     ...tintFor('cape', t, cape?.back ?? []), // 20 망토 천
     ...hairParts.back, // 25 뒷머리
-    ...bodyShapes(), // 30 몸
+    ...bodyShapes(dress?.tail), // 30 몸 (인어 꼬리면 다리는 뺀다)
     ...(opts.face === false ? [] : faceShapes(opts.expr ?? 'smile')), // 34 얼굴
     ...baseWear, // 38 기본 옷 (드레스가 없을 때)
     ...tintFor('dress', t, dress?.front ?? []), // 42 드레스
-    ...tintFor('shoes', t, get('shoes')?.front ?? []), // 46 구두
+    ...(dress?.tail ? [] : tintFor('shoes', t, get('shoes')?.front ?? [])), // 46 구두 (인어 꼬리면 숨긴다)
     ...(get('gloves')?.front ?? []), // 58 장갑·팔찌
     ...(get('necklace')?.front ?? []), // 60 목걸이
     ...hairParts.front, // 62 윗머리·앞머리

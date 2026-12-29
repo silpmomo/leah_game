@@ -58,6 +58,8 @@ export type Item = {
   front: readonly Shape[]
   /** 썸네일에서 잘라 보여줄 인형 좌표 영역 */
   thumb: Rect
+  /** 인어 꼬리 드레스 — 다리와 구두를 그리지 않는다 */
+  tail?: boolean
   /** 왕관 공방에서 만든 왕관처럼 플레이어가 만든 아이템 */
   custom?: boolean
   /** 팩 머리 — 색 견본을 고르면 팩의 같은 머리 다른 색 그림으로 바꿔 끼운다 */

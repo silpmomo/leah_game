@@ -47,8 +47,16 @@ export const A = {
 
 // ── 몸 ─────────────────────────────────────────────────────────
 
-export function bodyShapes(): Shape[] {
-  return [art('d6-body')]
+/**
+ * 인어 꼬리를 입었을 때 몸을 자르는 높이.
+ * 손끝(y≈250)보다 아래, 꼬리가 다리보다 좁아지는 곳(y≈350)보다 위여야 한다.
+ */
+const TAIL_CUT_Y = 256
+
+/** tail 이면 다리를 뺀다 — 꼬리 옆과 지느러미 아래로 살이 비어져 나온다 */
+export function bodyShapes(tail = false): Shape[] {
+  const body = art('d6-body')
+  return [tail ? { ...body, clip: { x: 0, y: 0, w: DOLL_W, h: TAIL_CUT_Y } } : body]
 }
 
 // ── 얼굴 ───────────────────────────────────────────────────────

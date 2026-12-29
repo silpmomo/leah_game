@@ -20,6 +20,7 @@ const { createStore } = await import('../src/apps/store')
 const { createRoomApp } = await import('../src/apps/roomApp')
 const { createGiftApp } = await import('../src/apps/giftApp')
 const { sanitizeOutfit } = await import('../src/closet/state')
+const { composeDoll } = await import('../src/doll/outfit')
 const { itemById, itemsOf } = await import('../src/doll/wardrobe')
 const { SLOTS } = await import('../src/doll/custom')
 const { STAGE, slotPoint } = await import('../src/ui/crownScreen')
@@ -230,5 +231,33 @@ describe('행운 룰렛', () => {
     const { store, app } = spinFor('cake')
     finish(app)
     expect(store.room().map((p) => p.kind)).toEqual(['cake'])
+  })
+})
+
+describe('인어 꼬리', () => {
+  const mermaids = itemsOf('dress').filter((d) => d.id.startsWith('mermaid-'))
+  const shoeNames = new Set(itemsOf('shoes').flatMap((s) => s.front.map((f) => f.img!.name)))
+  const hasShoes = (o: Parameters<typeof composeDoll>[0]): boolean =>
+    composeDoll(o).some((s) => s.img && shoeNames.has(s.img.name))
+  const bodyOf = (o: Parameters<typeof composeDoll>[0]) =>
+    composeDoll(o).find((s) => s.img?.name === 'd6-body')!
+
+  it('다리는 꼬리 뒤에서 잘라 내고 손은 남긴다', () => {
+    expect(mermaids).toHaveLength(5)
+    for (const m of mermaids) {
+      const clip = bodyOf({ dress: m.id }).clip!
+      // 손끝 y≈250, 꼬리가 다리보다 좁아지는 곳 y≈350
+      expect(clip.y + clip.h).toBeGreaterThan(250)
+      expect(clip.y + clip.h).toBeLessThan(350)
+    }
+    expect(bodyOf({ dress: 'dress-mint' }).clip).toBeUndefined()
+    expect(bodyOf({}).clip).toBeUndefined()
+  })
+
+  it('어떤 구두도 꼬리 밖으로 나오지 않고, 갈아입으면 다시 보인다', () => {
+    for (const s of itemsOf('shoes')) {
+      for (const m of mermaids) expect(hasShoes({ dress: m.id, shoes: s.id })).toBe(false)
+      expect(hasShoes({ dress: 'dress-mint', shoes: s.id })).toBe(true)
+    }
   })
 })
