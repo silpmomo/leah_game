@@ -163,13 +163,13 @@ async function capture(name) {
 // ── 시나리오 ───────────────────────────────────────────────────
 //
 // 좌표는 src/ui/*Screen.ts 의 사각형 가운데다 (docs/DESIGN.md 배치 표).
-//   허브 카드 i      → (275, 136 + 88 i)
+//   허브 카드 i      → (275, 116.5 + 71 i)
 //   옷장 옷 칸 i     → (262, 135 + 66 i)      분류 레일 i → (328, 113 + 46 i)
 //   도구 i           → (30 + 54 i, 606)       색 견본 i  → (208, 153 + 28 i)
 //   뒤로             → (37, 59)
 
 const BACK = [37, 59]
-const card = (i) => [275, 136 + 88 * i]
+const card = (i) => [275, 116.5 + 71 * i]
 const cell = (i) => [262, 135 + 66 * i]
 const rail = (i) => [328, 113 + 46 * i]
 const tool = (i) => [30 + 54 * i, 606]
@@ -235,10 +235,10 @@ await tap(...card(2))
 await sleep(400)
 await capture('왕관-공방')
 await tap(60, 328) // 루비
-await tap(147, 147)
-await tap(160, 139)
-await tap(173, 136)
-await tap(200, 139)
+await tap(130, 151)
+await tap(144, 140)
+await tap(159, 132)
+await tap(187, 128)
 await sleep(300)
 await capture('왕관-보석')
 await tap(285, 490) // 옷장에

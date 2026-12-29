@@ -37,10 +37,11 @@ import {
 /**
  * 머리 위쪽만 크게 보여 준다.
  *
- * y 를 0 보다 위에서 시작해 왕관 위에 여유를 둔다. 딱 맞추면 별 보석처럼
- * 위로 솟는 모양이 잘린다.
+ * 6등신 머리(y 15~87)와 XF.crown 이 올려놓은 왕관(y 10~40)에 맞춘 값이다.
+ * 둘 중 하나를 바꾸면 여기도 같이 옮겨야 한다. 왕관 위에는 여유를 둔다 —
+ * 딱 맞추면 별 보석처럼 위로 솟는 모양이 잘린다.
  */
-export const HEAD_VIEW: Rect = { x: -49, y: 40, w: 298, h: 190 }
+export const HEAD_VIEW: Rect = { x: 34, y: 2, w: 132, h: 84 }
 export const STAGE: Rect = { x: 18, y: 84, w: VIEW_W - 36, h: 206 }
 
 const GEM_X = 23
