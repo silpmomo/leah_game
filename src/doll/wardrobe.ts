@@ -1,7 +1,8 @@
 /**
  * 옷장 — 6등신 공주 인형 아이템 표.
  *
- * 모든 아이템 아이디는 기존 저장 데이터·패션쇼 미션·스티커와 100% 호환되도록 유지한다.
+ * 아이템 아이디는 저장 데이터에 그대로 남는다. 아이템을 없앨 때는 LEGACY_IDS 에
+ * 대신 입힐 아이템을 적는다. 안 적으면 저장된 코디에서 그 칸이 빈다.
  */
 import type { Rect } from '../engine/view'
 import type { Shape } from '../engine/shapes'
@@ -212,6 +213,46 @@ const BY_ID = new Map<string, Item>(ITEMS.map((i) => [i.id, i]))
 
 export function itemById(id: string | undefined): Item | undefined {
   return id ? BY_ID.get(id) : undefined
+}
+
+/** 6등신으로 바꾸며 없어진 아이템 → 색·테마가 가장 가까운 지금 아이템 */
+const LEGACY_IDS = new Map<string, string>([
+  ['hair-short', 'hair-bob'],
+  ['hair-side', 'hair-pony'],
+  ['hair-mini-bun', 'hair-updo'],
+  ['hair-side-long', 'hair-long'],
+  ['hair-big-bun', 'hair-updo'],
+  ['hair-long-wave', 'hair-wave'],
+  ['hair-curly-bob', 'hair-bob'],
+  ['crown-violet-flowers', 'crown-flower-pink'],
+  ['crown-gold-flowers', 'crown-flower-pink'],
+  ['crown-hibiscus', 'crown-flower-pink'],
+  ['crown-red-band', 'crown-pearl-white'],
+  ['crown-bunny-ears', 'crown-pearl-white'],
+  ['crown-antlers', 'crown-flower-pink'],
+  ['hat-party-1', 'crown-star-gold'],
+  ['hat-party-2', 'crown-star-gold'],
+  ['shoes-party-green', 'shoes-green'],
+  ['shoes-party-yellow', 'shoes-gold'],
+  ['shoes-pink-socks', 'shoes-party-pink'],
+  ['shoes-black', 'shoes-silver'],
+  ['neck-party-1', 'neck-moon'],
+  ['neck-party-2', 'neck-shell'],
+  ['bracelet-1', 'gloves-pink'],
+  ['bracelet-2', 'gloves-gold'],
+  ['bracelet-3', 'gloves-white'],
+  ['bracelet-4', 'gloves-gold'],
+  ['wing-glass', 'wing-angel-white'],
+  ['ear-ring-silver', 'ear-star-silver'],
+  ['ear-party-1', 'ear-flower'],
+  ['ear-party-4', 'ear-star-gold'],
+  ['pet-bunny', 'wand-bouquet'],
+  ['surfboard', 'wand-crystal'],
+])
+
+/** 저장값의 아이디를 지금 쓰는 아이디로 */
+export function currentId(id: string): string {
+  return LEGACY_IDS.get(id) ?? id
 }
 
 export function itemsOf(cat: Category): Item[] {

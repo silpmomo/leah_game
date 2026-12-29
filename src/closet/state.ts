@@ -8,7 +8,7 @@ import { BACKDROPS } from '../doll/backdrop'
 import type { Category } from '../doll/kinds'
 import type { Outfit } from '../doll/outfit'
 import { sanitizeTints, type Tints } from '../doll/tint'
-import { itemById } from '../doll/wardrobe'
+import { currentId, itemById } from '../doll/wardrobe'
 
 /** 룩북 한 칸 */
 export type Look = {
@@ -24,8 +24,9 @@ export const LOOK_MAX = 9
 export function sanitizeOutfit(v: unknown): Outfit {
   const o = (v ?? {}) as Record<string, unknown>
   const out: Outfit = {}
-  for (const [k, id] of Object.entries(o)) {
-    if (typeof id !== 'string') continue
+  for (const [k, saved] of Object.entries(o)) {
+    if (typeof saved !== 'string') continue
+    const id = currentId(saved)
     const item = itemById(id)
     // 저장 시점에는 있었지만 지금은 없는 옷(직접 만든 왕관 등)은
     // 여기서 걸러지지 않는다. 호출부가 extra 로 넘겨 되살린다.

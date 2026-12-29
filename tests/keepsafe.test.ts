@@ -17,6 +17,8 @@ vi.stubGlobal('window', {
 })
 
 const { createStore } = await import('../src/apps/store')
+const { sanitizeOutfit } = await import('../src/closet/state')
+const { itemById } = await import('../src/doll/wardrobe')
 const { SLOTS } = await import('../src/doll/custom')
 const { STAGE, slotPoint } = await import('../src/ui/crownScreen')
 
@@ -37,5 +39,32 @@ describe('왕관 공방 확대 화면', () => {
       const [bx, by] = slotPoint(i)
       expect(Math.hypot(bx - ax, by - ay)).toBeGreaterThan(12)
     }
+  })
+})
+
+/** 6등신으로 바꾸면서 없어진 아이디 전부 */
+const REMOVED: Record<string, string[]> = {
+  hair: ['hair-short', 'hair-side', 'hair-mini-bun', 'hair-side-long', 'hair-big-bun', 'hair-long-wave', 'hair-curly-bob'],
+  crown: ['crown-violet-flowers', 'crown-gold-flowers', 'crown-hibiscus', 'crown-red-band', 'crown-bunny-ears', 'crown-antlers', 'hat-party-1', 'hat-party-2'],
+  shoes: ['shoes-party-green', 'shoes-party-yellow', 'shoes-pink-socks', 'shoes-black'],
+  necklace: ['neck-party-1', 'neck-party-2'],
+  gloves: ['bracelet-1', 'bracelet-2', 'bracelet-3', 'bracelet-4'],
+  wings: ['wing-glass'],
+  earrings: ['ear-ring-silver', 'ear-party-1', 'ear-party-4'],
+  wand: ['pet-bunny', 'surfboard'],
+}
+
+describe('옛 코디 이어받기', () => {
+  it('없어진 아이템은 같은 칸의 새 아이템으로 바뀐다', () => {
+    for (const [cat, ids] of Object.entries(REMOVED)) {
+      for (const id of ids) {
+        const next = (sanitizeOutfit({ [cat]: id }) as Record<string, string>)[cat]
+        expect(itemById(next)?.cat, id).toBe(cat)
+      }
+    }
+  })
+
+  it('아예 모르는 아이디는 여전히 버린다', () => {
+    expect(sanitizeOutfit({ hair: 'hair-nope', crown: 'toString' })).toEqual({})
   })
 })
