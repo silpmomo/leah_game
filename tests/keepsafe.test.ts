@@ -17,10 +17,34 @@ vi.stubGlobal('window', {
 })
 
 const { createStore } = await import('../src/apps/store')
+const { createRoomApp } = await import('../src/apps/roomApp')
 const { sanitizeOutfit } = await import('../src/closet/state')
 const { itemById } = await import('../src/doll/wardrobe')
 const { SLOTS } = await import('../src/doll/custom')
 const { STAGE, slotPoint } = await import('../src/ui/crownScreen')
+const { ROOM_RECT } = await import('../src/ui/roomScreen')
+const { DEFAULT_DOLL_POS, MAX_ITEMS } = await import('../src/room/rules')
+
+type Store = ReturnType<typeof createStore>
+
+const silentAudio = {
+  play: () => {},
+  setMuted: () => {},
+  muted: () => false,
+  unlock: () => {},
+  resume: async () => {},
+  startBgm: () => {},
+  stopBgm: () => {},
+  state: () => 'none',
+}
+
+function newStore(): Store {
+  mem.clear()
+  return createStore()
+}
+
+const bed = { kind: 'bed' as const, x: 100, y: 300 }
+const lamps = (n: number) => Array.from({ length: n }, () => ({ kind: 'lamp' as const, x: 300, y: 300 }))
 
 describe('왕관 공방 확대 화면', () => {
   it('보석 칸이 모두 작업대 안, 안내 띠 위에 있다', () => {
@@ -66,5 +90,45 @@ describe('옛 코디 이어받기', () => {
 
   it('아예 모르는 아이디는 여전히 버린다', () => {
     expect(sanitizeOutfit({ hair: 'hair-nope', crown: 'toString' })).toEqual({})
+  })
+})
+
+describe('품에 안은 소품', () => {
+  function holdTeddy(store: Store): ReturnType<typeof createRoomApp> {
+    const app = createRoomApp(store, silentAudio)
+    app.enter()
+    const [x, y] = [ROOM_RECT.x + DEFAULT_DOLL_POS.x, ROOM_RECT.y + DEFAULT_DOLL_POS.y - 40]
+    app.pointerDown(x, y)
+    app.pointerUp(x, y)
+    return app
+  }
+  const teddy = { kind: 'teddy' as const, x: DEFAULT_DOLL_POS.x, y: DEFAULT_DOLL_POS.y }
+  const tapHeld = (app: ReturnType<typeof createRoomApp>): void => {
+    app.pointerDown(ROOM_RECT.x + DEFAULT_DOLL_POS.x, ROOM_RECT.y + DEFAULT_DOLL_POS.y - 60)
+  }
+
+  it('새로고침해도 품에 남아 있고 내려놓을 수 있다', () => {
+    const store = newStore()
+    store.setRoom([teddy])
+    holdTeddy(store)
+    expect(store.room()).toHaveLength(0)
+
+    const again = createStore()
+    const app = createRoomApp(again, silentAudio)
+    app.enter()
+    tapHeld(app)
+    expect(again.room().map((p) => p.kind)).toEqual(['teddy'])
+    expect(createStore().held()).toBeNull()
+  })
+
+  it('가득 찬 방에는 내려놓지 않고, 먼저 놓은 가구를 지킨다', () => {
+    const store = newStore()
+    store.setRoom([teddy])
+    const app = holdTeddy(store)
+    store.setRoom([bed, ...lamps(MAX_ITEMS - 1)])
+    tapHeld(app)
+    expect(store.room()).toHaveLength(MAX_ITEMS)
+    expect(store.room()[0]!.kind).toBe('bed')
+    expect(store.held()).toBe('teddy')
   })
 })

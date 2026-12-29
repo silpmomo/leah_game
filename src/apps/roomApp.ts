@@ -12,11 +12,11 @@ import type { Expression } from '../doll/body'
 import { FURNITURE, furnitureOf, type FurnitureKind } from '../room/items'
 import {
   DEFAULT_DOLL_POS,
-  MAX_ITEMS,
   ROOMS,
   clampDoll,
   hitDoll,
   hitHeldProp,
+  isFull,
   isHoldable,
   moveTo,
   nearbyFurniture,
@@ -104,8 +104,7 @@ export function createRoomApp(store: Store, audio: Audio): GameApp {
   let dragStart = { x: 0, y: 0 }
   let moved = false
   let doll: DollPos = { ...DEFAULT_DOLL_POS }
-  let pose: DollPose = 'idle'
-  let held: FurnitureKind | null = null
+  let pose: DollPose = store.held() ? 'hold' : 'idle'
   let expr: Expression = 'happy'
   let exprMs = 0
   let particles: Particle[] = []
@@ -131,11 +130,16 @@ export function createRoomApp(store: Store, audio: Audio): GameApp {
   }
 
   function dropHeldToFloor(): void {
-    if (!held) return
-    const kind = held
-    held = null
+    const kind = store.held()
+    if (!kind) return
+    if (isFull(store.room())) {
+      audio.play('tap')
+      say('방이 가득 찼어요 — 하나를 치우고 내려놓아요')
+      return
+    }
     pose = 'idle'
     store.setRoom(place(store.room(), kind, doll.x - 28, doll.y))
+    store.setHeld(null)
     audio.play('place')
     say(`${josa(furnitureOf(kind)?.name ?? '소품', '을/를')} 바닥에 내려놓았어요`)
   }
@@ -144,9 +148,10 @@ export function createRoomApp(store: Store, audio: Audio): GameApp {
     const target = store.room()[index]
     if (!target || !isHoldable(target.kind)) return
     let next = removeAt(store.room(), index)
-    if (held) next = place(next, held, doll.x - 32, doll.y)
+    const before = store.held()
+    if (before) next = place(next, before, doll.x - 32, doll.y)
+    store.setHeld(target.kind)
     store.setRoom(next)
-    held = target.kind
     pose = 'hold'
     const r = dollReaction(target.kind)
     showExpr(r.expr)
@@ -161,12 +166,12 @@ export function createRoomApp(store: Store, audio: Audio): GameApp {
       audio.play('tap')
       return
     }
-    const before = store.room().length
+    const full = isFull(store.room())
     store.setRoom(place(store.room(), picked, x, y))
     selected = store.room().length - 1
     audio.play('place')
     const f = furnitureOf(picked)
-    if (before >= MAX_ITEMS) say('자리가 없어 가장 먼저 놓은 걸 치웠어요')
+    if (full) say('자리가 없어 가장 먼저 놓은 걸 치웠어요')
     else say(`${josa(f?.name ?? '가구', '을/를')} 놓았어요 — 두드리면 반응해요`)
   }
 
@@ -179,7 +184,7 @@ export function createRoomApp(store: Store, audio: Audio): GameApp {
       dragging = false
       draggingDoll = false
       clearArmed = false
-      if (pose === 'sleep' || pose === 'sit') pose = held ? 'hold' : 'idle'
+      if (pose === 'sleep' || pose === 'sit') pose = store.held() ? 'hold' : 'idle'
       expr = 'happy'
       exprMs = 0
       say('리아를 침대·인형으로 끌어 놀아봐요')
@@ -215,7 +220,7 @@ export function createRoomApp(store: Store, audio: Audio): GameApp {
         message,
         doll,
         pose,
-        held,
+        held: store.held(),
         expr,
         draggingDoll,
         tick,
@@ -239,7 +244,7 @@ export function createRoomApp(store: Store, audio: Audio): GameApp {
           draggingDoll = false
           clearArmed = false
           // 방을 옮기면 자던·앉던 포즈는 풀고, 품에 안은 인형은 그대로 데려간다
-          pose = held ? 'hold' : 'idle'
+          pose = store.held() ? 'hold' : 'idle'
           expr = 'happy'
           audio.play('page')
           const r = ROOMS.find((item) => item.id === act.id)
@@ -248,7 +253,7 @@ export function createRoomApp(store: Store, audio: Audio): GameApp {
         }
         case 'room': {
           // 품에 안은 소품을 직접 탭하면 바닥에 내려놓기
-          if (held && pose !== 'sleep' && hitHeldProp(doll, act.x, act.y)) {
+          if (store.held() && pose !== 'sleep' && hitHeldProp(doll, act.x, act.y)) {
             dropHeldToFloor()
             break
           }
@@ -304,7 +309,7 @@ export function createRoomApp(store: Store, audio: Audio): GameApp {
           const p: Placed | undefined = store.room()[selected]
           store.setRoom(removeAt(store.room(), selected))
           if (p) pop(p.x, p.y - 16, ['sparkle'])
-          if (p && (p.kind === 'bed' || p.kind === 'throne')) pose = held ? 'hold' : 'idle'
+          if (p && (p.kind === 'bed' || p.kind === 'throne')) pose = store.held() ? 'hold' : 'idle'
           selected = null
           audio.play('poof')
           say('치웠어요')
@@ -324,7 +329,7 @@ export function createRoomApp(store: Store, audio: Audio): GameApp {
           store.setRoom([])
           selected = null
           clearArmed = false
-          pose = held ? 'hold' : 'idle'
+          pose = store.held() ? 'hold' : 'idle'
           expr = 'happy'
           audio.play('poof')
           say('방을 비웠어요')
@@ -354,7 +359,7 @@ export function createRoomApp(store: Store, audio: Audio): GameApp {
         if (near) {
           const { index, item } = near
           // 곰인형·강아지·풍선 근처에 가면 품에 꼭 안는다
-          if ((item.kind === 'teddy' || item.kind === 'puppy' || item.kind === 'balloon') && !held) {
+          if ((item.kind === 'teddy' || item.kind === 'puppy' || item.kind === 'balloon') && !store.held()) {
             holdFromFloor(index)
             return
           }
@@ -375,7 +380,7 @@ export function createRoomApp(store: Store, audio: Audio): GameApp {
           say(r.msg)
           return
         }
-        pose = held ? 'hold' : 'idle'
+        pose = store.held() ? 'hold' : 'idle'
         if (!moved) {
           showExpr('sparkle')
           audio.play('sparkle')
@@ -425,7 +430,7 @@ export function createRoomApp(store: Store, audio: Audio): GameApp {
     blur(): void {
       dragging = false
       draggingDoll = false
-      if (pose === 'walk') pose = held ? 'hold' : 'idle'
+      if (pose === 'walk') pose = store.held() ? 'hold' : 'idle'
     },
 
     label(): string {

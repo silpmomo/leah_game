@@ -102,6 +102,10 @@ export function snap(p: Placed): Placed {
   return next
 }
 
+export function isFull(list: readonly Placed[]): boolean {
+  return list.length >= MAX_ITEMS
+}
+
 /** 가득 차면 가장 오래된 것을 밀어낸다 */
 export function place(list: readonly Placed[], kind: FurnitureKind, x: number, y: number): Placed[] {
   const next = [...list, snap({ kind, x, y })]

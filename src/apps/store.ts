@@ -29,12 +29,14 @@ import { MISSIONS } from '../runway/missions'
 import { clearedCount, sanitizeProgress, threeStarCount, type Progress } from '../runway/rules'
 import {
   ROOMS,
+  isHoldable,
   isRoomId,
   sanitizeRooms,
   type Placed,
   type RoomId,
   type RoomSet,
 } from '../room/rules'
+import { furnitureOf, type FurnitureKind } from '../room/items'
 import { sanitizeMinigame, type MinigameProgress } from '../minigame/rules'
 import { sanitizeGift, type GiftState } from '../gift/rules'
 import {
@@ -56,9 +58,15 @@ const K = {
   crowns: storageKey('crown', 'designs'),
   room: storageKey('room', 'layout'),
   roomId: storageKey('room', 'active'),
+  held: storageKey('room', 'held'),
   album: storageKey('album', 'book'),
   minigame: storageKey('minigame', 'progress'),
   gift: storageKey('gift', 'state'),
+}
+
+function sanitizeHeld(v: unknown): FurnitureKind | null {
+  const f = typeof v === 'string' ? furnitureOf(v) : undefined
+  return f && isHoldable(f.kind) ? f.kind : null
 }
 
 export type Store = ReturnType<typeof createStore>
@@ -72,6 +80,7 @@ export function createStore() {
   let crowns: CrownDesign[] = loadJson(K.crowns, sanitizeDesigns)
   let rooms: RoomSet = loadJson(K.room, sanitizeRooms)
   let activeRoom: RoomId = loadJson(K.roomId, (v) => (isRoomId(v) ? v : 'bedroom'))
+  let held: FurnitureKind | null = loadJson(K.held, sanitizeHeld)
   let album: Album = loadJson(K.album, sanitizeAlbum)
   let minigame: MinigameProgress = loadJson(K.minigame, sanitizeMinigame)
   let gift: GiftState = loadJson(K.gift, sanitizeGift)
@@ -195,6 +204,13 @@ export function createStore() {
       rooms = { ...rooms, [activeRoom]: next }
       saveJson(K.room, rooms)
       check()
+    },
+
+    /** 리아가 품에 안은 소품. 방 배치에는 없으므로 따로 저장해야 사라지지 않는다 */
+    held: (): FurnitureKind | null => held,
+    setHeld(next: FurnitureKind | null): void {
+      held = next
+      saveJson(K.held, held)
     },
 
     minigame: (): MinigameProgress => minigame,
